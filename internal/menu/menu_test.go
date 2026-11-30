@@ -141,6 +141,7 @@ func TestInstallCreatesSendToShortcuts(t *testing.T) {
 	for _, want := range []string{
 		`'\Images to PDF.lnk'); $s.TargetPath=$env:DEST+'\quickconvert.exe'; $s.Arguments='imgpdf'; $s.Save()`,
 		`'\Merge PDFs.lnk'); $s.TargetPath=$env:DEST+'\quickconvert.exe'; $s.Arguments='merge'; $s.Save()`,
+		`'\Replace video sound.lnk'); $s.TargetPath=$env:DEST+'\quickconvert.exe'; $s.Arguments='sound'; $s.Save()`,
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("missing:\n%s", want)
@@ -156,6 +157,7 @@ func TestUninstallRemovesSendToShortcuts(t *testing.T) {
 	for _, want := range []string{
 		`del "%APPDATA%\Microsoft\Windows\SendTo\Images to PDF.lnk" 2>nul`,
 		`del "%APPDATA%\Microsoft\Windows\SendTo\Merge PDFs.lnk" 2>nul`,
+		`del "%APPDATA%\Microsoft\Windows\SendTo\Replace video sound.lnk" 2>nul`,
 	} {
 		i := strings.Index(s, want)
 		if i < 0 || i > strings.Index(s, "rmdir") {

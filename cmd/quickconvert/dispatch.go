@@ -44,6 +44,8 @@ func handlerFor(a actions.Action, ext string) app.Handler {
 		return imagepdf.Convert
 	case a.ID == "merge": // Send to → Merge PDFs
 		return pdf.Merge
+	case a.ID == "sound": // Send to → Replace video sound (the first file may be the video or the sound)
+		return media.ReplaceSound
 	case a.ID == "md":
 		return pdfmd.Convert
 	case ext == ".pdf": // png, jpg from a PDF

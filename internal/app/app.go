@@ -15,6 +15,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -124,6 +125,7 @@ func RunMany(ctx context.Context, actionID string, inputs []string, d Deps) (cod
 		return ExitFailed
 	}
 	SortNatural(usable)
+	putFirst(usable, entry.First)
 
 	name := filepath.Base(usable[0])
 	fail := func(err error) int {
@@ -134,6 +136,24 @@ func RunMany(ctx context.Context, actionID string, inputs []string, d Deps) (cod
 	result, err := execute(ctx, action, usable, d)
 	outputs, runErr = result.Outputs, err
 	return finish(d, result, err, fail, filepath.Dir(usable[0]))
+}
+
+// putFirst moves the files with one of the extensions first, keeping the
+// order within each part (e.g. the video before its new sound).
+func putFirst(paths, exts []string) {
+	if len(exts) == 0 {
+		return
+	}
+	first := func(p string) bool {
+		ext := strings.ToLower(filepath.Ext(p))
+		for _, e := range exts {
+			if ext == e {
+				return true
+			}
+		}
+		return false
+	}
+	sort.SliceStable(paths, func(a, b int) bool { return first(paths[a]) && !first(paths[b]) })
 }
 
 // usableFiles keeps the regular, non-empty files with one of the extensions.

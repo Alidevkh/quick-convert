@@ -136,7 +136,7 @@ func TestAllExts(t *testing.T) {
 
 func TestSendToItems(t *testing.T) {
 	items := SendToItems()
-	if len(items) != 2 || items[0].ActionID != "imgpdf" || items[1].ActionID != "merge" {
+	if len(items) != 3 || items[0].ActionID != "imgpdf" || items[1].ActionID != "merge" || items[2].ActionID != "sound" {
 		t.Fatalf("items = %+v", items)
 	}
 	if !contains(items[0].Exts, ".heic") || items[0].NoneMsg != "No pictures selected" {
@@ -144,6 +144,16 @@ func TestSendToItems(t *testing.T) {
 	}
 	if items[1].NoneMsg != "No PDFs selected" || !reflect.DeepEqual(items[1].Exts, []string{".pdf"}) {
 		t.Errorf("merge = %+v", items[1])
+	}
+	if s := items[2]; s.Label != "Replace video sound" || s.NoneMsg != "Select one video and one sound file" ||
+		!contains(s.Exts, ".mov") || !contains(s.Exts, ".wav") || !contains(s.First, ".mov") || contains(s.First, ".wav") {
+		t.Errorf("sound = %+v", s)
+	}
+	if a, _ := Lookup("sound"); a.Tag != " (new sound)" || a.Kind != Light {
+		t.Errorf("sound action = %+v", a)
+	}
+	if !IsVideo(".MOV") || IsVideo(".wav") || !IsAudio(".wav") || IsAudio(".mp4") {
+		t.Error("IsVideo / IsAudio")
 	}
 	if _, ok := SendToFor("mp4"); ok {
 		t.Error("mp4 is not a Send to action")

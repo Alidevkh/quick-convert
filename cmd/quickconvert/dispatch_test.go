@@ -81,6 +81,15 @@ func TestImagesToPDFRouting(t *testing.T) {
 	}
 }
 
+func TestReplaceSoundRouting(t *testing.T) {
+	a, _ := actions.Lookup("sound")
+	for _, ext := range []string{".mov", ".wav"} { // the first selected file can be either
+		if !same(handlerFor(a, ext), media.ReplaceSound) {
+			t.Errorf("sound (%s) should use media.ReplaceSound", ext)
+		}
+	}
+}
+
 func TestMergeRouting(t *testing.T) {
 	merge, _ := actions.Lookup("merge")
 	if !same(handlerFor(merge, ".pdf"), pdf.Merge) {
