@@ -31,6 +31,7 @@
 | `internal/outpath/outpath.go` | المجلد المؤقت، وتسمية الملفات الناتجة، ومنع الكتابة فوق الملفات. |
 | `internal/engines/engines.go` | البحث عن البرامج المساعدة (ffmpeg وغيره) وتشغيلها بدون نافذة سوداء. |
 | `internal/media/media.go` | الفيديو والصوت والصور (ffmpeg). |
+| `internal/media/sound.go` | Send to ← Replace video sound: صوت جديد على فيديو، والصورة تُنسخ كما هي. |
 | `internal/procjob/` | يربط المحركات (ffmpeg وغيره) بالبرنامج: إذا أُغلق QuickConvert بالقوة يغلقها ويندوز معه (Job Object). |
 | `packaging/selftest.ps1` | اختبار آلي على ويندوز يشغّله `selftest.cmd`: يثبّت البرنامج ويجرب كل التحويلات ويكتب تقريراً. |
 | `internal/pdf/other.go` | SVG ← PNG، والكتب الإلكترونية EPUB ← PDF (MuPDF). EPUB ← MD يمر على `pdfmd` مثل PDF. |
@@ -57,7 +58,8 @@
 قائمة **Send to** تختلف عن قائمة الزر الأيمن العادية: ويندوز يعطي البرنامج **كل** الملفات المحددة في تشغيل واحد، مثل:
 `quickconvert.exe imgpdf "a.jpg" "b.jpg" "c.jpg"`.
 لذلك تمر عبر `app.RunMany` بدلاً من `app.Run`. هي تتجاهل الملفات غير المناسبة، وترتّب الباقي، وتضعها في المجلد المؤقت بأسماء `in-001.jpg` و`in-002.jpg` وهكذا.
-الاختصارات نفسها (`Images to PDF.lnk` و`Merge PDFs.lnk`) يصنعها `install.cmd`.
+الاختصارات نفسها (`Images to PDF.lnk` و`Merge PDFs.lnk` و`Replace video sound.lnk`) يصنعها `install.cmd`.
+في `Replace video sound` يوضع الفيديو أولاً مهما كانت الأسماء (الحقل `First` في `actions.go`)، فيُسمّى الناتج باسم الفيديو ويُحفظ بجانبه.
 
 ## أمثلة على تعديلات شائعة
 

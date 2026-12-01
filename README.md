@@ -45,7 +45,9 @@ the unzipped folder. It tries every conversion on sample files and writes
 **Remove metadata** (GPS location, dates, camera…) for photos, videos and music.
 
 **Send to** (select several files > right-click > *Send to*):
-**Images to PDF** (photos of documents into one PDF) · **Merge PDFs**.
+**Images to PDF** (photos of documents into one PDF) · **Merge PDFs** ·
+**Replace video sound** (select a video and a sound file, e.g. the sound you
+cleaned up in another program: the picture is copied untouched, in seconds).
 
 More details: [`packaging/README.txt`](packaging/README.txt) (the guide that
 comes inside the zip).
@@ -115,7 +117,7 @@ engines keep their own licenses (GPL / AGPL / Perl): see
 - **الصوت:** MP3 وM4A وWAV وFLAC وOGG.
 - **الصور:** PNG وJPG وWEBP وPDF وأيقونات ICO، وصور الآيفون HEIC.
 - **PDF:** إلى صور، وإلى نص Markdown للذكاء الاصطناعي، وتصغير الحجم، وتقسيم الصفحات، واستخراج صفحات معيّنة.
-- **Send to:** جمع صور المستندات في ملف PDF واحد، ودمج ملفات PDF.
+- **Send to:** جمع صور المستندات في ملف PDF واحد، ودمج ملفات PDF، و**تبديل صوت الفيديو**: حدّد الفيديو وملف الصوت (مثلاً بعد تحسين الصوت في برنامج آخر)، فيُنسخ الفيديو كما هو بلا أي فقد في الجودة وفي ثوانٍ.
 - **Remove metadata:** حذف الموقع والتاريخ ومعلومات الجهاز من الصور والفيديو والصوت.
 - **الكتب الإلكترونية EPUB وملفات SVG،** وتحويل ملفات النص إلى ملفات برمجة والعكس.
 

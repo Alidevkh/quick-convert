@@ -290,6 +290,22 @@ func TestRunManyFiltersAndSorts(t *testing.T) {
 	}
 }
 
+// For "Replace video sound" the video comes first, whatever the names, so
+// the result is named after the video and saved next to it.
+func TestRunManyPutsVideoFirst(t *testing.T) {
+	var seen Job
+	h := func(ctx context.Context, j Job) (Result, error) { seen = j; return Result{}, nil }
+	video, _, _, d := setup(t, "trip.mov", h)
+	sound := filepath.Join(filepath.Dir(video), "a voice.wav")
+	os.WriteFile(sound, []byte("x"), 0o644)
+	if code := RunMany(context.Background(), "sound", []string{sound, video}, d); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	if fmt.Sprint(seen.Inputs) != fmt.Sprint([]string{video, sound}) || seen.Base != "trip" || seen.Ext != ".mov" {
+		t.Errorf("Inputs = %v Base = %q Ext = %q", seen.Inputs, seen.Base, seen.Ext)
+	}
+}
+
 func TestRunManyNoneAccepted(t *testing.T) {
 	input, rec, _, d := setup(t, "notes.txt", commitCopy)
 	if code := RunMany(context.Background(), "imgpdf", []string{input}, d); code != 1 {

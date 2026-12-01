@@ -88,7 +88,7 @@ foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shel
 }
 Check (-not (Test-Path (Join-Path $root '.mkv\shell\QuickConvert.clean'))) "no Remove metadata on .mkv"
 $sendto = [Environment]::GetFolderPath('SendTo')
-foreach ($s in 'Images to PDF.lnk', 'Merge PDFs.lnk') { Check (Test-Path (Join-Path $sendto $s)) "Send to: $s" }
+foreach ($s in 'Images to PDF.lnk', 'Merge PDFs.lnk', 'Replace video sound.lnk') { Check (Test-Path (Join-Path $sendto $s)) "Send to: $s" }
 foreach ($e in 'ffmpeg.exe', 'ffprobe.exe', 'mutool.exe', 'exiftool.exe') { Check (Test-Path (Tool $e)) "engine $e" }
 $gs = (Test-Path (Tool 'gswin64c.exe')) -or (Get-ChildItem "$env:ProgramFiles\gs\gs*\bin\gswin64c.exe" -ErrorAction SilentlyContinue)
 Check ([bool]$gs) "Ghostscript (needed for Reduce size)"
@@ -162,6 +162,9 @@ try {
         $info = "{0,-32} {1,6:N1} s {2,6} MB" -f $t[2], $r.Seconds, $r.PeakMB
         Check ($r.Code -eq 0 -and $new.Count -gt 0) $info
     }
+    # Send to: Replace video sound (the sound is given first; the video must still name the result)
+    $r = RunQC @('sound', (Join-Path $work 'audio.wav'), (Join-Path $work 'video.mov'))
+    Check ($r.Code -eq 0 -and (Test-Path (Join-Path $work 'video (new sound).mov'))) ("{0,-32} {1,6:N1} s {2,6} MB" -f 'Send to: Replace video sound', $r.Seconds, $r.PeakMB)
     # PDF features, using the PDF just made from the photo
     $pdf = Join-Path $work 'photo.pdf'
     $r = RunQC @('merge', $pdf, (Join-Path $work 'scan.pdf'))

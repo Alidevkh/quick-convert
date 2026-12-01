@@ -34,6 +34,8 @@ type Info struct {
 	// FieldOrder of the video: "progressive", or "tt", "bb"... for
 	// interlaced video (camcorders, DVDs, TV recordings).
 	FieldOrder string
+	// Duration of the whole file in seconds (0 if unknown).
+	Duration float64
 	// Streams lists every stream in the file, in order.
 	Streams []Stream
 }
@@ -59,6 +61,7 @@ func Probe(ctx context.Context, eng *engines.Set, dir, in string) (Info, error) 
 	out, err := eng.Run(ctx, dir, "ffprobe",
 		"-v", "error", // only print real errors
 		"-show_streams", // list every stream
+		"-show_format",  // and the file's length
 		"-of", "json",   // as JSON, easy to read here
 		in)
 	if err != nil {
@@ -78,11 +81,15 @@ func Probe(ctx context.Context, eng *engines.Set, dir, in string) (Info, error) 
 				AttachedPic int `json:"attached_pic"`
 			} `json:"disposition"`
 		} `json:"streams"`
+		Format struct {
+			Duration string `json:"duration"` // e.g. "12.480000"
+		} `json:"format"`
 	}
 	if err := json.Unmarshal(out, &data); err != nil {
 		return Info{}, err
 	}
 	var info Info
+	info.Duration, _ = strconv.ParseFloat(data.Format.Duration, 64)
 	for _, s := range data.Streams {
 		info.Streams = append(info.Streams, Stream{Index: s.Index, Type: s.CodecType, Codec: s.CodecName,
 			Cover: s.Disposition.AttachedPic == 1, Width: s.Width, Height: s.Height})

@@ -70,6 +70,11 @@ var all = map[string]Action{
 	"imgpdf":   {ID: "imgpdf", Label: "Images to PDF", Kind: Light, OutExt: ".pdf"},
 	"merge":    {ID: "merge", Label: "Merge PDFs", Kind: Light, OutExt: ".pdf", Tag: " (merged)"},
 	"ico":      {ID: "ico", Label: "ICO", Kind: Light, OutExt: ".ico"}, // Windows icon
+
+	// Send to → Replace video sound: a video with a new sound track (e.g.
+	// the same sound, cleaned up in another program). The result keeps the
+	// video's type; the picture is copied, so this takes seconds.
+	"sound": {ID: "sound", Label: "Replace sound", Kind: Light, Tag: " (new sound)"},
 }
 
 // videoExts and audioExts are the video and audio types QuickConvert understands.
@@ -252,11 +257,14 @@ type SendTo struct {
 	Label    string   // shortcut name shown in the Send to menu
 	Exts     []string // file types it uses; other selected files are skipped
 	NoneMsg  string   // shown when none of the selected files can be used
+	First    []string // files of these types are put first (the rest stay in name order)
 }
 
 var sendTo = []SendTo{
 	{ActionID: "imgpdf", Label: "Images to PDF", Exts: imageExts, NoneMsg: "No pictures selected"},
 	{ActionID: "merge", Label: "Merge PDFs", Exts: []string{".pdf"}, NoneMsg: "No PDFs selected"},
+	{ActionID: "sound", Label: "Replace video sound", Exts: append(append([]string{}, videoExts...), audioExts...),
+		NoneMsg: "Select one video and one sound file", First: videoExts},
 }
 
 // SendToItems returns the Send to entries, in the order they are installed.
@@ -277,3 +285,9 @@ func SendToFor(id string) (SendTo, bool) {
 // IsImage reports whether ext is a picture type (used to pick the right
 // "Remove metadata" converter: photos and videos/audio differ).
 func IsImage(ext string) bool { return contains(imageExts, strings.ToLower(ext)) }
+
+// IsVideo reports whether ext is a video type.
+func IsVideo(ext string) bool { return contains(videoExts, strings.ToLower(ext)) }
+
+// IsAudio reports whether ext is an audio (sound) type.
+func IsAudio(ext string) bool { return contains(audioExts, strings.ToLower(ext)) }

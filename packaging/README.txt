@@ -36,8 +36,15 @@ Select the files, right-click > Show more options > Send to >
   Images to PDF    all selected pictures in one PDF, one picture per page,
                    saved as "<first picture name>.pdf"
   Merge PDFs       all selected PDFs in one, saved as "<first name> (merged).pdf"
+  Replace video sound
+                   select ONE video and ONE sound file (e.g. the sound after
+                   cleaning it up in another program). Saved as
+                   "<video name> (new sound).<same type>". The picture is
+                   copied exactly as it is: same quality, done in seconds.
+                   The video keeps its full length: a longer sound is cut at
+                   the end of the video, a shorter one leaves the end silent.
 
-Files are put in file-name order (IMG_9 before IMG_10). To choose another
+Images and PDFs are put in file-name order (IMG_9 before IMG_10). To choose another
 order, rename the files, e.g. "1 cover.pdf", "2 report.pdf".
 
 You can select many files at once. At most 2 big video or PDF jobs (and 4
