@@ -63,8 +63,14 @@ func TestExtras(t *testing.T) {
 	if got := Extras(".pdf"); !reflect.DeepEqual(got, []MenuItem{{"shrink", "Reduce size"}, {"split", "Split into pages"}, {"extract", "Extract pages..."}}) {
 		t.Errorf(".pdf = %v", got)
 	}
-	if got := Extras(".heic"); !reflect.DeepEqual(got, []MenuItem{{"clean", "Remove metadata"}}) {
+	if got := Extras(".heic"); !reflect.DeepEqual(got, []MenuItem{{"small", "Reduce size"}, {"clean", "Remove metadata"}}) {
 		t.Errorf(".heic = %v", got)
+	}
+	// Reduce size for photos, but not for GIFs (they may move) or drawings.
+	for ext, want := range map[string]bool{".jpg": true, ".png": true, ".tif": true, ".bmp": true, ".avif": true, ".gif": false, ".svg": false} {
+		if Supports("small", ext) != want {
+			t.Errorf("%s: Reduce size offered = %v", ext, !want)
+		}
 	}
 	for _, ext := range []string{".mov", ".mp4", ".mp3", ".m4a", ".flac"} {
 		if got := Extras(ext); !reflect.DeepEqual(got, []MenuItem{{"clean", "Remove metadata"}}) {

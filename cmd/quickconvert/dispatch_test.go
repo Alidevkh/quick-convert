@@ -136,6 +136,8 @@ func TestNewFormatRouting(t *testing.T) {
 		{"pdf", ".epub", pdf.ToPDF},
 		{"pdf", ".tiff", pdf.ToPDF},
 		{"pdf", ".html", pdf.WebPage},
+		{"small", ".heic", media.SmallPhoto},
+		{"small", ".png", media.SmallPhoto},
 		{"pdf", ".mhtml", pdf.WebPage},
 		{"txt", ".html", textcopy.Copy},
 		{"md", ".epub", pdfmd.Convert},

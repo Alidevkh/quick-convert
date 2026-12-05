@@ -18,6 +18,7 @@ import (
 
 	"quickconvert/internal/app"
 	"quickconvert/internal/engines"
+	"quickconvert/internal/pdf"
 )
 
 // Info describes the streams inside a media file.
@@ -343,6 +344,24 @@ const maxPageSide = "2480"
 // pixels on its longest side (never enlarged), transparency on white,
 // saved as a JPEG.
 func PageArgs(in, out string, orientation int) []string {
+	return smallJPEGArgs(in, out, orientation, maxPageSide, "3") // good JPEG quality (2 = best, 31 = worst)
+}
+
+// smallSide is the longest side, in pixels, of a photo made smaller with
+// "Reduce size": sharp on any screen, and small enough to e-mail or to
+// upload to websites that limit the size.
+const smallSide = "1920"
+
+// SmallPhotoArgs makes a smaller copy of a photo: upright, at most 1920
+// pixels on its longest side (never enlarged), as a JPEG.
+func SmallPhotoArgs(in, out string, orientation int) []string {
+	return smallJPEGArgs(in, out, orientation, smallSide, "4")
+}
+
+// smallJPEGArgs saves a photo as a JPEG: upright, at most maxSide pixels on
+// its longest side (never enlarged), transparency on white, at JPEG quality
+// q (2 = best, 31 = worst).
+func smallJPEGArgs(in, out string, orientation int, maxSide, q string) []string {
 	args := []string{
 		"-hide_banner", "-nostdin", "-y",
 		"-noautorotate", // we rotate ourselves (below)
@@ -354,18 +373,18 @@ func PageArgs(in, out string, orientation int) []string {
 	if f, ok := orientationFilters[orientation]; ok {
 		filters = append(filters, f)
 	}
-	// Shrink the longest side to 2480 px if bigger, keeping the proportions.
+	// Shrink the longest side to maxSide if bigger, keeping the proportions.
 	// A photo that is already small keeps its exact size (min(1,...) = 1).
 	filters = append(filters,
-		"scale='if(gte(iw,ih),min("+maxPageSide+",iw),round(iw*min(1,"+maxPageSide+"/ih)))'"+
-			":'if(gte(iw,ih),round(ih*min(1,"+maxPageSide+"/iw)),min("+maxPageSide+",ih))'",
+		"scale='if(gte(iw,ih),min("+maxSide+",iw),round(iw*min(1,"+maxSide+"/ih)))'"+
+			":'if(gte(iw,ih),round(ih*min(1,"+maxSide+"/iw)),min("+maxSide+",ih))'",
 		// White background; "format=rgb" keeps full black and white (no grey).
 		"format=rgba,split[fg][b];[b]drawbox=c=white:t=fill[bg];[bg][fg]overlay=format=rgb",
 		"format=yuvj420p", // standard JPEG colours, as every PDF reader expects
 	)
 	return append(args,
 		"-vf", strings.Join(filters, ","),
-		"-q:v", "3", // good JPEG quality (2 = best, 31 = worst)
+		"-q:v", q,
 		out)
 }
 
@@ -575,6 +594,43 @@ func Image(ctx context.Context, j app.Job) (app.Result, error) {
 	}
 	args := ImageArgs(in, out, j.Action.ID, orientation)
 	return runAndSave(ctx, j, out, args)
+}
+
+// minSaving: a smaller photo is only kept if it is at least 10% smaller.
+const minSaving = 0.10
+
+// SmallPhoto saves a smaller copy of a photo as "<name> (small).jpg", for
+// e-mail or websites that limit the size. Like every converted picture, it
+// has no hidden information (GPS location, camera). A photo that is
+// already small is left alone, and the user is told so.
+func SmallPhoto(ctx context.Context, j app.Job) (app.Result, error) {
+	const out = "out.jpg"
+	in, orientation, err := Readable(ctx, j.Eng, j.Work.Dir, j.Work.In)
+	if err != nil {
+		return app.Result{}, err
+	}
+	if _, err := j.Eng.Run(ctx, j.Work.Dir, "ffmpeg", SmallPhotoArgs(in, out, orientation)...); err != nil {
+		return app.Result{}, err
+	}
+	before, err := os.Stat(filepath.Join(j.Work.Dir, j.Work.In))
+	if err != nil {
+		return app.Result{}, err
+	}
+	after, err := os.Stat(filepath.Join(j.Work.Dir, out))
+	if err != nil {
+		return app.Result{}, err
+	}
+	if float64(after.Size()) > (1-minSaving)*float64(before.Size()) {
+		return app.Result{}, &app.Info{Msg: "This photo is already small — no smaller file made"}
+	}
+	saved, err := j.Work.Commit(out, j.Base+j.Action.Tag, ".jpg")
+	if err != nil {
+		return app.Result{}, err
+	}
+	return app.Result{
+		Outputs: []string{saved},
+		Detail:  pdf.FormatSize(before.Size()) + " → " + pdf.FormatSize(after.Size()),
+	}, nil
 }
 
 // GIFToMP4 turns an animated GIF into an MP4 video, which plays in every

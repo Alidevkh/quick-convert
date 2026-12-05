@@ -213,3 +213,34 @@ func TestScriptsDeleteRetiredEntries(t *testing.T) {
 		}
 	}
 }
+
+// Notifications get the name "QuickConvert", and a clicked "Done" opens
+// quickconvert:<file> with "quickconvert.exe show"; uninstall removes both.
+func TestNotificationKeys(t *testing.T) {
+	install := InstallScript()
+	for _, want := range []string{
+		`reg add "HKCU\Software\Classes\AppUserModelId\QuickConvert" /v DisplayName /d "QuickConvert" /f >nul`,
+		`reg add "HKCU\Software\Classes\quickconvert" /v "URL Protocol" /d "" /f >nul`,
+		`reg add "HKCU\Software\Classes\quickconvert\shell\open\command" /ve /d "\"%DEST%\quickconvert.exe\" show \"%%1\"" /f >nul`,
+	} {
+		if !strings.Contains(install, want) {
+			t.Errorf("install.cmd lacks %s", want)
+		}
+	}
+	uninstall := UninstallScript()
+	for _, want := range []string{
+		`reg delete "HKCU\Software\Classes\AppUserModelId\QuickConvert" /f`,
+		`reg delete "HKCU\Software\Classes\quickconvert" /f`,
+	} {
+		if !strings.Contains(uninstall, want) {
+			t.Errorf("uninstall.cmd lacks %s", want)
+		}
+	}
+}
+
+// The installer tells Windows 11 users about Shift + right-click.
+func TestInstallShiftTip(t *testing.T) {
+	if !strings.Contains(InstallScript(), "hold Shift while you right-click") {
+		t.Error("no Shift tip")
+	}
+}

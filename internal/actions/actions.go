@@ -69,7 +69,8 @@ var all = map[string]Action{
 	"extract":  {ID: "extract", Label: "Extract pages", Kind: Light, OutExt: ".pdf", Asks: true},
 	"imgpdf":   {ID: "imgpdf", Label: "Images to PDF", Kind: Light, OutExt: ".pdf"},
 	"merge":    {ID: "merge", Label: "Merge PDFs", Kind: Light, OutExt: ".pdf", Tag: " (merged)"},
-	"ico":      {ID: "ico", Label: "ICO", Kind: Light, OutExt: ".ico"}, // Windows icon
+	"small":    {ID: "small", Label: "Reduce size", Kind: Light, OutExt: ".jpg", Tag: " (small)"}, // a smaller photo
+	"ico":      {ID: "ico", Label: "ICO", Kind: Light, OutExt: ".ico"},                            // Windows icon
 
 	// Send to → Replace video sound: a video with a new sound track (e.g.
 	// the same sound, cleaned up in another program). The result keeps the
@@ -84,6 +85,10 @@ var (
 	audioExts = []string{".wav", ".m4a", ".flac", ".ogg", ".aac", ".wma", ".mp3", ".opus",
 		".aiff", ".aif", ".amr"}
 )
+
+// smallPhotoExts are the picture types offered "Reduce size" (not GIF,
+// which may be animated).
+var smallPhotoExts = []string{".jpg", ".jpeg", ".png", ".heic", ".webp", ".bmp", ".tif", ".tiff", ".avif"}
 
 // imageExts are the picture types QuickConvert understands.
 var imageExts = []string{".png", ".jpg", ".jpeg", ".webp", ".bmp", ".heic", ".gif", ".tif", ".tiff", ".avif"}
@@ -143,6 +148,7 @@ var groups = []group{
 // extras are the entries shown directly in the right-click menu (not
 // inside "Convert to").
 var extras = []group{
+	{exts: smallPhotoExts, items: []MenuItem{{"small", "Reduce size"}}},
 	{exts: []string{".jpg", ".jpeg", ".png", ".heic", ".webp"}, items: []MenuItem{{"clean", "Remove metadata"}}},
 	{exts: []string{".pdf"}, items: []MenuItem{{"shrink", "Reduce size"}, {"split", "Split into pages"}, {"extract", "Extract pages..."}}},
 	{exts: append(append([]string{}, cleanVideoExts...), cleanAudioExts...), items: []MenuItem{{"clean", "Remove metadata"}}},

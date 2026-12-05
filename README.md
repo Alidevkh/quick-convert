@@ -21,8 +21,11 @@ That's it. No administrator rights, no internet needed afterwards. You can
 delete the zip and the unzipped folder afterwards: QuickConvert is installed
 in `%LOCALAPPDATA%\QuickConvert`.
 
-**Use it:** right-click a file (on Windows 11 click *Show more options*
-first, or hold <kbd>Shift</kbd> while right-clicking) > **Convert to**.
+**Use it:** right-click a file > **Convert to**.
+On Windows 11, hold <kbd>Shift</kbd> while you right-click: the full menu
+opens directly, without clicking *Show more options*.
+
+When it's done, click the notification to see the new file in its folder.
 
 **Check it works on your PC (optional):** double-click **`selftest.cmd`** in
 the unzipped folder. It tries every conversion on sample files and writes
@@ -44,6 +47,8 @@ the unzipped folder. It tries every conversion on sample files and writes
 | Text | `.txt` ↔ `.py .c .cpp .js .ts .html .css .json .md .m .java .bat .sh …` |
 
 **Remove metadata** (GPS location, dates, camera…) for photos, videos and music.
+
+**Reduce size** for photos: a smaller JPG (1920 pixels on the longest side), for e-mail or websites that limit the size.
 
 **Send to** (select several files > right-click > *Send to*):
 **Images to PDF** (photos of documents into one PDF) · **Merge PDFs** ·
@@ -106,7 +111,9 @@ engines keep their own licenses (GPL / AGPL / Perl): see
 
 لا يحتاج صلاحيات المدير ولا إنترنت. بعد التثبيت يمكنك حذف الـ zip والمجلد، فالبرنامج يُنسخ إلى `%LOCALAPPDATA%\QuickConvert`.
 
-**الاستخدام:** زر أيمن على أي ملف (في ويندوز 11 اختر *Show more options* أولاً، أو اضغط <kbd>Shift</kbd> مع الزر الأيمن) ← **Convert to**.
+**الاستخدام:** زر أيمن على أي ملف ← **Convert to**.
+في ويندوز 11: اضغط <kbd>Shift</kbd> مع الزر الأيمن، فتفتح القائمة الكاملة مباشرة بدون *Show more options*.
+وعند الانتهاء اضغط على الإشعار ليفتح لك المجلد والملف الجديد محدد.
 
 **للتأكد أنه يعمل على جهازك (اختياري):** شغّل **`selftest.cmd`**، فيجرّب كل التحويلات ويكتب تقريراً في `selftest-report.txt`.
 
@@ -116,7 +123,7 @@ engines keep their own licenses (GPL / AGPL / Perl): see
 
 - **فيديو الآيفون:** MP4 بجودة كاملة للمونتاج (في ثوانٍ وبلا إعادة ضغط)، أو MP4 يعمل على أي جهاز وجاهز للواتساب.
 - **الصوت:** MP3 وM4A وWAV وFLAC وOGG.
-- **الصور:** PNG وJPG وWEBP وPDF وأيقونات ICO، وصور الآيفون HEIC.
+- **الصور:** PNG وJPG وWEBP وPDF وأيقونات ICO، وصور الآيفون HEIC، و**تصغير حجم الصور** (Reduce size) للإيميل والمواقع التي تحدد حجماً أقصى.
 - **PDF:** إلى صور، وإلى نص Markdown للذكاء الاصطناعي، وتصغير الحجم، وتقسيم الصفحات، واستخراج صفحات معيّنة.
 - **Send to:** جمع صور المستندات في ملف PDF واحد، ودمج ملفات PDF، و**تبديل صوت الفيديو**: حدّد الفيديو وملف الصوت (مثلاً بعد تحسين الصوت في برنامج آخر)، فيُنسخ الفيديو كما هو بلا أي فقد في الجودة وفي ثوانٍ.
 - **Remove metadata:** حذف الموقع والتاريخ ومعلومات الجهاز من الصور والفيديو والصوت.

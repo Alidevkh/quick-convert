@@ -30,7 +30,7 @@
 | `internal/app/errors.go` | نوعان من الرسائل: `UserError` (خطأ يُعرض للمستخدم) و`Info` (ليس خطأ، مثل «الملف مضغوط أصلاً»). |
 | `internal/outpath/outpath.go` | المجلد المؤقت، وتسمية الملفات الناتجة، ومنع الكتابة فوق الملفات. |
 | `internal/engines/engines.go` | البحث عن البرامج المساعدة (ffmpeg وغيره) وتشغيلها بدون نافذة سوداء. |
-| `internal/media/media.go` | الفيديو والصوت والصور (ffmpeg). |
+| `internal/media/media.go` | الفيديو والصوت والصور (ffmpeg)، و«Reduce size» للصور (`SmallPhoto`: أطول ضلع 1920 بكسل، JPG). |
 | `internal/media/sound.go` | Send to ← Replace video sound: صوت جديد على فيديو، والصورة تُنسخ كما هي. |
 | `internal/procjob/` | يربط المحركات (ffmpeg وغيره) بالبرنامج: إذا أُغلق QuickConvert بالقوة يغلقها ويندوز معه (Job Object). |
 | `packaging/selftest.ps1` | اختبار آلي على ويندوز يشغّله `selftest.cmd`: يثبّت البرنامج ويجرب كل التحويلات ويكتب تقريراً. |
@@ -41,7 +41,7 @@
 | `internal/pdf/render.go` | PDF ← صور PNG/JPG (mutool). |
 | `internal/pdf/shrink.go` | تصغير حجم PDF (Ghostscript). |
 | `internal/pdfmd/` | PDF ← Markdown: `stext.go` يقرأ النص ومواقعه، و`markdown.go` يحدد العناوين والقوائم والجداول. |
-| `internal/platform/` | أشياء خاصة بويندوز: الإشعارات، وتحديد مهمتين ثقيلتين كحد أقصى. |
+| `internal/platform/` | أشياء خاصة بويندوز: الإشعارات، وتحديد مهمتين ثقيلتين كحد أقصى. إشعار «Done» يحمل رابط `quickconvert:<المسار>`؛ الضغط عليه يشغّل `quickconvert.exe show` الذي يفتح المجلد والملف محدد (`ShowFile`). اسم «QuickConvert» على الإشعارات مسجّل في `AppUserModelId` بواسطة `install.cmd`. |
 | `internal/imagepdf/imagepdf.go` | صور ← PDF (صفحة لكل صورة)، من Send to ومن Convert to. |
 | `internal/pdfwriter/pdfwriter.go` | يكتب ملف PDF بنفسه من صور JPEG، بدون إعادة ضغطها. |
 | `internal/pdf/split.go` | تقسيم PDF: كل صفحة في ملف. |

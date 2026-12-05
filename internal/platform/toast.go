@@ -7,6 +7,9 @@ package platform
 import (
 	"encoding/base64"
 	"fmt"
+	"net/url"
+	"path/filepath"
+	"strings"
 	"unicode/utf16"
 )
 
@@ -14,16 +17,25 @@ import (
 // The title and text are read from the environment variables QC_TITLE and
 // QC_BODY, so file names with quotes or other symbols cannot break it.
 //
-// Windows only shows notifications for registered apps; we borrow the
-// registration of Windows PowerShell, so the sender shows as
-// "Windows PowerShell".
+// Windows only shows notifications for registered apps. install.cmd
+// registers the name "QuickConvert"; without it (an older install) we
+// borrow the registration of Windows PowerShell.
+//
+// When QC_OPEN holds a file path, clicking the notification opens the
+// link quickconvert:<path>, which install.cmd hands to
+// "quickconvert.exe show": the file is shown selected in its folder.
 const ToastScript = `
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null
 $template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
 $texts = $template.GetElementsByTagName('text')
 $texts.Item(0).AppendChild($template.CreateTextNode($env:QC_TITLE)) > $null
 $texts.Item(1).AppendChild($template.CreateTextNode($env:QC_BODY)) > $null
+if ($env:QC_OPEN) {
+    $template.DocumentElement.SetAttribute('activationType', 'protocol')
+    $template.DocumentElement.SetAttribute('launch', 'quickconvert:' + [uri]::EscapeDataString($env:QC_OPEN))
+}
 $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+if (Test-Path 'HKCU:\Software\Classes\AppUserModelId\QuickConvert') { $appId = 'QuickConvert' }
 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show([Windows.UI.Notifications.ToastNotification]::new($template))
 `
 
@@ -84,3 +96,23 @@ func askProcessFlags() (hideWindow bool, creationFlags uint32) {
 func AskPrompt(pages int) string {
 	return fmt.Sprintf("Which pages? (1-%d)\n\nExamples:  1-3, 5   or   5, 1-3", pages)
 }
+
+// LinkScheme is the start of the link a "Done" notification opens.
+const LinkScheme = "quickconvert:"
+
+// PathFromLink reads the file path back from a quickconvert:<path> link
+// (the path is percent-encoded, e.g. C%3A%5CPhotos%5Ca.jpg). Only a full
+// path is accepted.
+func PathFromLink(link string) (string, bool) {
+	if len(link) < len(LinkScheme) || !strings.EqualFold(link[:len(LinkScheme)], LinkScheme) {
+		return "", false
+	}
+	path, err := url.PathUnescape(strings.TrimPrefix(link[len(LinkScheme):], "//"))
+	if err != nil || !filepath.IsAbs(path) && !strings.HasPrefix(path, `\\`) {
+		return "", false
+	}
+	return path, true
+}
+
+// parentDir is the folder holding path ("C:\\a\\b.jpg" -> "C:\\a").
+func parentDir(path string) string { return filepath.Dir(path) }

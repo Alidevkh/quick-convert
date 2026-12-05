@@ -55,8 +55,14 @@ func InstallScript() string {
 		s.add(sendToShortcut(item))
 	}
 	s.add("")
+	s.add(`rem 5. Notifications: shown as "QuickConvert", and clicking "Done" shows the new file.`)
+	addNotificationKeys(&s)
+	s.add("")
 	s.add("echo QuickConvert installed.")
-	s.add("echo Right-click a file ^> Show more options ^> Convert to.")
+	s.add("echo Right-click a file ^> Convert to.")
+	s.add("echo.")
+	s.add("echo Tip for Windows 11: hold Shift while you right-click a file,")
+	s.add(`echo and the menu with "Convert to" opens directly (no need for "Show more options").`)
 	s.add("pause")
 	s.add("exit /b 0")
 	s.add("")
@@ -87,12 +93,31 @@ func UninstallScript() string {
 	for _, item := range actions.SendToItems() {
 		s.add(`del "%APPDATA%\Microsoft\Windows\SendTo\` + item.Label + `.lnk" 2>nul`)
 	}
+	s.regDelete(appIDKey)
+	s.regDelete(linkKey)
 	s.add("echo QuickConvert menu entries removed.")
 	s.add(`cd /d "%TEMP%"`) // leave the folder, or Windows won't let us delete it
 	// Deleting the folder this script may be running from: "(goto)" ends
 	// the script first, so cmd doesn't complain that the file is gone.
 	s.add(`(goto) 2>nul & rmdir /S /Q "%LOCALAPPDATA%\QuickConvert"`)
 	return s.String()
+}
+
+// appIDKey registers the name "QuickConvert" for notifications (without
+// it, they would show as sent by "Windows PowerShell").
+const appIDKey = `HKCU\Software\Classes\AppUserModelId\QuickConvert`
+
+// linkKey makes quickconvert:<file> links open "quickconvert.exe show",
+// which shows the file selected in its folder. A "Done" notification opens
+// such a link when clicked.
+const linkKey = `HKCU\Software\Classes\quickconvert`
+
+// addNotificationKeys writes the registry lines for appIDKey and linkKey.
+func addNotificationKeys(s *script) {
+	s.regValue(appIDKey, "DisplayName", "QuickConvert")
+	s.add(`reg add "` + linkKey + `" /ve /d "URL:QuickConvert" /f >nul`)
+	s.add(`reg add "` + linkKey + `" /v "URL Protocol" /d "" /f >nul`)
+	s.add(`reg add "` + linkKey + `\shell\open\command" /ve /d "\"%DEST%\quickconvert.exe\" show \"%%1\"" /f >nul`)
 }
 
 // sendToShortcut returns the command that creates "<Label>.lnk" in the

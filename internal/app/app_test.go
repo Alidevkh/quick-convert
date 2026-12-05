@@ -404,3 +404,29 @@ func TestDoneNamesResultFolder(t *testing.T) {
 		t.Errorf("notifications: %v", calls)
 	}
 }
+
+// When the program can make clickable notifications, "Done" opens the new
+// file; failures stay plain notifications.
+func TestRunDoneOpensResult(t *testing.T) {
+	input, rec, _, d := setup(t, "x.txt", commitCopy)
+	var open []string
+	d.NotifyDone = func(title, body, path string) {
+		rec.notify(title, body)
+		open = append(open, path)
+	}
+	if code := Run(context.Background(), "code-py", input, d); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	want := filepath.Join(filepath.Dir(input), "x.py")
+	if !reflect.DeepEqual(open, []string{want}) || rec.last()[0] != "Done: x.py" {
+		t.Errorf("open %v, notify %v", open, rec.last())
+	}
+
+	open = nil
+	if code := Run(context.Background(), "code-py", filepath.Join(filepath.Dir(input), "missing.txt"), d); code != ExitFailed {
+		t.Fatalf("exit %d", code)
+	}
+	if len(open) != 0 {
+		t.Errorf("a failure opens %v", open)
+	}
+}

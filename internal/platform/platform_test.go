@@ -1,6 +1,8 @@
 package platform
 
 import (
+	"net/url"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -51,6 +53,32 @@ func TestAskBoxVisibleAndClean(t *testing.T) {
 	for _, want := range []string{"TopMost = $true", "Activate()", "UTF8Encoding $false"} {
 		if !strings.Contains(AskScript, want) {
 			t.Errorf("AskScript does not contain %q", want)
+		}
+	}
+}
+
+// A notification opens its file only through the QC_OPEN variable, never
+// by pasting the path into the script.
+func TestToastScriptOpensFromEnv(t *testing.T) {
+	for _, want := range []string{"$env:QC_OPEN", "EscapeDataString", "'quickconvert:'", `AppUserModelId\QuickConvert`} {
+		if !strings.Contains(ToastScript, want) {
+			t.Errorf("script does not contain %s", want)
+		}
+	}
+}
+
+func TestPathFromLink(t *testing.T) {
+	abs, _ := filepath.Abs(filepath.Join("photos", "my trip", "صورة.jpg"))
+	link := LinkScheme + url.PathEscape(abs)
+	if got, ok := PathFromLink(link); !ok || got != abs {
+		t.Errorf("%s -> %q %v, want %q", link, got, ok, abs)
+	}
+	if got, ok := PathFromLink("QuickConvert:" + url.PathEscape(abs)); !ok || got != abs {
+		t.Errorf("upper case: %q %v", got, ok)
+	}
+	for _, bad := range []string{"", "quickconvert:", "quickconvert:relative%2Fa.jpg", "https://example.com", "quickconvert:%zz"} {
+		if got, ok := PathFromLink(bad); ok {
+			t.Errorf("%q accepted as %q", bad, got)
 		}
 	}
 }

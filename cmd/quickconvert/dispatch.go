@@ -22,6 +22,8 @@ func handlerFor(a actions.Action, ext string) app.Handler {
 	switch {
 	case a.ID == "txt" || strings.HasPrefix(a.ID, "code-"):
 		return textcopy.Copy
+	case a.ID == "small": // a smaller photo
+		return media.SmallPhoto
 	case a.ID == "clean" && actions.IsImage(ext):
 		return photo.Clean
 	case a.ID == "clean": // video or audio

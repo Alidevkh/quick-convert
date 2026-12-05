@@ -15,20 +15,22 @@ INSTALL
 
 USE
 ---
-Right-click a file. On Windows 11, click "Show more options" first
-(or hold Shift while right-clicking). Then choose:
+Right-click a file. On Windows 11, hold Shift while you right-click: the
+full menu opens directly (otherwise click "Show more options" first).
+Then choose:
 
   Convert to >     the formats that make sense for that file
   Remove metadata  (photos, phone videos, music) removes GPS location,
                    dates, camera and titles; saves "photo (clean).jpg",
                    "trip (clean).mov"... Music cover pictures are kept.
   Reduce size      (PDFs) saves "report (small).pdf"
+                   (photos) saves a smaller "photo (small).jpg"
   Split into pages (PDFs) every page as its own PDF: report-1.pdf, report-2.pdf...
   Extract pages... (PDFs) asks which pages (e.g. 1-3, 5) and saves them, in that
                    order, as one PDF: "report (pages 1-3, 5).pdf"
 
 A Windows notification tells you when it starts and when it is done.
-Notifications show "Windows PowerShell" as the sender; that is normal.
+Click the "Done" notification to see the new file, selected in its folder.
 
 Combine several files into one, from the "Send to" menu:
 Select the files, right-click > Show more options > Send to >
@@ -98,6 +100,12 @@ Pictures (.png .jpg .jpeg .webp .bmp .heic .gif .tif .tiff .avif)
   Remove metadata   Removes GPS location, camera, dates and other hidden
                     information. Keeps the picture quality, the rotation and
                     the colours exactly the same.
+  Reduce size       A smaller copy for e-mail or websites that limit the
+                    size: "photo (small).jpg", at most 1920 pixels on the
+                    longest side, the right way up, without the hidden
+                    information (GPS location, camera). A 4 MB phone photo
+                    becomes about 0.5 MB. A photo that is already small is
+                    left alone. (Not for GIFs.)
 
 SVG drawings (.svg)
   PNG               2048 pixels on the longest side, transparent background

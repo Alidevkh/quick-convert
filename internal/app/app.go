@@ -47,6 +47,7 @@ type Handler func(ctx context.Context, j Job) (Result, error)
 // Deps are the outside pieces Run uses. Tests replace them with fakes.
 type Deps struct {
 	Notify     func(title, body string)                   // show a Windows notification
+	NotifyDone func(title, body, open string)             // the "Done" notification; clicking it shows file open (optional)
 	Acquire    func(actions.Kind) (release func())        // wait for a free slot (2 heavy / 4 light jobs at once)
 	Log        io.Writer                                  // the log file
 	Eng        *engines.Set                               // where the engines are
@@ -242,7 +243,11 @@ func finish(d Deps, result Result, err error, fail func(error) int, folder strin
 	if len(result.Outputs) > 0 {
 		folder = filepath.Dir(result.Outputs[0]) // e.g. the folder made for PDF pages
 	}
-	d.Notify(doneTitle(result), "Saved in "+folder)
+	if d.NotifyDone != nil && len(result.Outputs) > 0 {
+		d.NotifyDone(doneTitle(result), "Saved in "+folder, result.Outputs[0])
+	} else {
+		d.Notify(doneTitle(result), "Saved in "+folder)
+	}
 	return ExitOK
 }
 

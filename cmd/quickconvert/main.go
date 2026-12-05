@@ -36,6 +36,13 @@ func main() {
 		fmt.Println("QuickConvert", version)
 		return
 	}
+	// A "Done" notification was clicked: quickconvert.exe show "quickconvert:<file>".
+	if len(os.Args) == 3 && os.Args[1] == "show" {
+		if path, ok := platform.PathFromLink(os.Args[2]); ok {
+			platform.ShowFile(path)
+		}
+		return
+	}
 	_, isSendTo := actions.SendToFor(argAt(1))
 	if len(os.Args) < 3 || (!isSendTo && len(os.Args) != 3) {
 		platform.Notify("QuickConvert", "Usage: quickconvert <action> <file> (Send to actions: <file> <file>...)")
@@ -49,6 +56,7 @@ func main() {
 
 	deps := app.Deps{
 		Notify:     platform.Notify,
+		NotifyDone: platform.NotifyDone,
 		Acquire:    platform.Acquire,
 		Log:        logFile,
 		Eng:        engines.Default(),

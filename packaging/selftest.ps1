@@ -83,10 +83,12 @@ Log ("        installed size: " + [math]::Round($size / 1MB) + " MB")
 $zone = Get-Item -LiteralPath $exe -Stream Zone.Identifier -ErrorAction SilentlyContinue
 Check ($null -eq $zone) "no 'downloaded from the internet' mark (no SmartScreen warning)"
 $root = 'HKCU:\Software\Classes\SystemFileAssociations'
-foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shell\QuickConvert.extract', '.gif\shell\QuickConvert', '.epub\shell\QuickConvert', '.mhtml\shell\QuickConvert', '.mp3\shell\QuickConvert.clean') {
+foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shell\QuickConvert.extract', '.gif\shell\QuickConvert', '.epub\shell\QuickConvert', '.mhtml\shell\QuickConvert', '.mp3\shell\QuickConvert.clean', '.jpg\shell\QuickConvert.small') {
     Check (Test-Path (Join-Path $root $k)) "menu entry $k"
 }
 Check (-not (Test-Path (Join-Path $root '.mkv\shell\QuickConvert.clean'))) "no Remove metadata on .mkv"
+Check (Test-Path 'HKCU:\Software\Classes\AppUserModelId\QuickConvert') "notifications named QuickConvert"
+Check (Test-Path 'HKCU:\Software\Classes\quickconvert\shell\open\command') "clicking a notification shows the file"
 $sendto = [Environment]::GetFolderPath('SendTo')
 foreach ($s in 'Images to PDF.lnk', 'Merge PDFs.lnk', 'Replace video sound.lnk') { Check (Test-Path (Join-Path $sendto $s)) "Send to: $s" }
 foreach ($e in 'ffmpeg.exe', 'ffprobe.exe', 'mutool.exe', 'exiftool.exe') { Check (Test-Path (Tool $e)) "engine $e" }
@@ -110,6 +112,7 @@ try {
     Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'sine=d=3', 'audio.wav')
     Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1600x1200', '-frames:v', '1', '-q:v', '2', 'photo.jpg')
     Make 'exiftool.exe' @('-q', '-overwrite_original', '-GPSLatitude=25.2', '-GPSLongitude=55.2', '-Orientation#=6', 'photo.jpg')
+    Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=4032x3024', '-frames:v', '1', '-q:v', '1', 'big.jpg')
     Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=d=1:s=200x150:r=10', 'anim.gif')
     Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=800x1100', '-frames:v', '1', 'scan.tif')
     Set-Content -LiteralPath 'logo.svg' -Encoding ASCII -Value '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32"><circle cx="16" cy="16" r="14" fill="red"/></svg>'
@@ -150,6 +153,7 @@ try {
         @('pdf', 'photo.jpg', 'photo to PDF'),
         @('ico', 'photo.jpg', 'photo to ICO'),
         @('clean', 'photo.jpg', 'Remove metadata (photo)'),
+        @('small', 'big.jpg', 'Reduce size (photo)'),
         @('mp4', 'anim.gif', 'GIF to MP4'),
         @('pdf', 'scan.tif', 'TIFF to PDF'),
         @('png', 'logo.svg', 'SVG to PNG'),
