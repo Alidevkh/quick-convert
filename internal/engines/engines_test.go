@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -66,5 +67,17 @@ func TestPathFindsInDirsFirst(t *testing.T) {
 	got, err := s.Path("mutool")
 	if err != nil || got != fake {
 		t.Errorf("got %q, %v", got, err)
+	}
+}
+
+func TestMissingBrowser(t *testing.T) {
+	t.Setenv("PATH", "")
+	if runtime.GOOS == "windows" {
+		t.Skip("looks in Program Files first")
+	}
+	_, err := Default().Path(Browser)
+	var me *MissingError
+	if !errors.As(err, &me) || me.Error() != "Microsoft Edge is needed for this (it comes with Windows)" {
+		t.Errorf("got %v", err)
 	}
 }

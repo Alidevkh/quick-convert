@@ -83,7 +83,7 @@ Log ("        installed size: " + [math]::Round($size / 1MB) + " MB")
 $zone = Get-Item -LiteralPath $exe -Stream Zone.Identifier -ErrorAction SilentlyContinue
 Check ($null -eq $zone) "no 'downloaded from the internet' mark (no SmartScreen warning)"
 $root = 'HKCU:\Software\Classes\SystemFileAssociations'
-foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shell\QuickConvert.extract', '.gif\shell\QuickConvert', '.epub\shell\QuickConvert', '.mp3\shell\QuickConvert.clean') {
+foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shell\QuickConvert.extract', '.gif\shell\QuickConvert', '.epub\shell\QuickConvert', '.mhtml\shell\QuickConvert', '.mp3\shell\QuickConvert.clean') {
     Check (Test-Path (Join-Path $root $k)) "menu entry $k"
 }
 Check (-not (Test-Path (Join-Path $root '.mkv\shell\QuickConvert.clean'))) "no Remove metadata on .mkv"
@@ -113,6 +113,8 @@ try {
     Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=d=1:s=200x150:r=10', 'anim.gif')
     Make 'ffmpeg.exe' @('-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=800x1100', '-frames:v', '1', 'scan.tif')
     Set-Content -LiteralPath 'logo.svg' -Encoding ASCII -Value '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32"><circle cx="16" cy="16" r="14" fill="red"/></svg>'
+    # A web page that uses a picture next to it (printed by Edge).
+    Set-Content -LiteralPath 'invoice.html' -Encoding ASCII -Value '<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"></head><body><h1>Invoice 7</h1><img src="photo.jpg" width="200"><div style="display:flex"><div style="flex:1">Left</div><div style="flex:1">Right</div></div><script>document.write("<p>script ran</p>")</script></body></html>'
     Set-Content -LiteralPath 'notes.txt' -Encoding ASCII -Value 'print("hello")'
     # A small e-book (an EPUB is a zip with a fixed layout).
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -153,6 +155,7 @@ try {
         @('png', 'logo.svg', 'SVG to PNG'),
         @('pdf', 'book.epub', 'EPUB to PDF'),
         @('md', 'book.epub', 'EPUB to MD'),
+        @('pdf', 'invoice.html', 'web page to PDF (Edge)'),
         @('code-py', 'notes.txt', 'TXT to .py')
     )
     foreach ($t in $tests) {

@@ -33,6 +33,7 @@
 | `internal/media/media.go` | الفيديو والصوت والصور (ffmpeg). |
 | `internal/procjob/` | يربط المحركات (ffmpeg وغيره) بالبرنامج: إذا أُغلق QuickConvert بالقوة يغلقها ويندوز معه (Job Object). |
 | `packaging/selftest.ps1` | اختبار آلي على ويندوز يشغّله `selftest.cmd`: يثبّت البرنامج ويجرب كل التحويلات ويكتب تقريراً. |
+| `internal/pdf/web.go` | صفحات الويب HTML/MHTML ← PDF بمتصفح Edge (الموجود في ويندوز) بدون واجهة: نسخة من الصفحة في المجلد المؤقت مع `<base href="../">` (لتجد الصور بجانبها) وورق A4. مكان Edge في `internal/engines/browser.go`. |
 | `internal/pdf/other.go` | SVG ← PNG، والكتب الإلكترونية EPUB ← PDF (MuPDF). EPUB ← MD يمر على `pdfmd` مثل PDF. |
 | `internal/photo/clean.go` | حذف البيانات المخفية من الصور (exiftool). |
 | `internal/textcopy/textcopy.go` | تحويل txt ↔ py و m و c وغيرها (نسخ المحتوى كما هو). |
