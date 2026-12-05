@@ -9,6 +9,7 @@ import (
 	"quickconvert/internal/media"
 	"quickconvert/internal/pdf"
 	"quickconvert/internal/pdfmd"
+	"quickconvert/internal/textcopy"
 
 	"quickconvert/internal/actions"
 )
@@ -134,6 +135,9 @@ func TestNewFormatRouting(t *testing.T) {
 		{"png", ".svg", pdf.SVG},
 		{"pdf", ".epub", pdf.ToPDF},
 		{"pdf", ".tiff", pdf.ToPDF},
+		{"pdf", ".html", pdf.WebPage},
+		{"pdf", ".mhtml", pdf.WebPage},
+		{"txt", ".html", textcopy.Copy},
 		{"md", ".epub", pdfmd.Convert},
 		{"pdf", ".avif", imagepdf.Convert},
 		{"png", ".avif", media.Image},

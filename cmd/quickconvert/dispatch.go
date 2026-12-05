@@ -36,6 +36,8 @@ func handlerFor(a actions.Action, ext string) app.Handler {
 		return pdf.SVG
 	case a.ID == "pdf" && (ext == ".epub" || ext == ".tif" || ext == ".tiff"): // e-book, or every page of a scan
 		return pdf.ToPDF // (EPUB to MD: below, like a PDF)
+	case a.ID == "pdf" && pdf.IsWebPage(ext): // web page, printed by Edge
+		return pdf.WebPage
 	case ext == ".gif" && a.ID == "mp4": // animated GIF to video
 		return media.GIFToMP4
 	case a.ID == "ico":

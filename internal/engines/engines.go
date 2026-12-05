@@ -4,6 +4,7 @@
 //	mutool            PDF pages to images, PDF text extraction
 //	gs                Ghostscript, PDF size reduction
 //	exiftool          photo metadata
+//	browser           Microsoft Edge (comes with Windows): web pages to PDF
 //
 // Engines always run inside the job's temporary folder (see package
 // outpath) and are given short relative file names like "in.mov", so they
@@ -48,6 +49,9 @@ func Default() *Set {
 type MissingError struct{ Name string }
 
 func (e *MissingError) Error() string {
+	if e.Name == Browser {
+		return "Microsoft Edge is needed for this (it comes with Windows)"
+	}
 	return exeName(e.Name) + " is missing — see README.txt, \"Getting the engines yourself\""
 }
 
@@ -63,8 +67,11 @@ func (e *EngineError) Error() string {
 }
 
 // Path returns the full path of an engine. name is one of
-// "ffmpeg", "ffprobe", "mutool", "gs", "exiftool".
+// "ffmpeg", "ffprobe", "mutool", "gs", "exiftool" or Browser.
 func (s *Set) Path(name string) (string, error) {
+	if name == Browser {
+		return findBrowser()
+	}
 	exe := exeName(name)
 	for _, dir := range s.Dirs {
 		p := filepath.Join(dir, exe)

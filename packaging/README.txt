@@ -103,6 +103,17 @@ SVG drawings (.svg)
   PNG               2048 pixels on the longest side, transparent background
                     kept.
 
+Web pages (.html .htm, and pages saved as one file: .mhtml .mht)
+  PDF               The page as it looks in the browser: Arabic, colours,
+                    tables, pictures, modern layouts and scripts. A4 paper,
+                    unless the page asks for another size itself. No date
+                    or file name is added at the top or bottom.
+                    Uses Microsoft Edge, which comes with Windows 10 and 11
+                    (nothing extra to download). Pictures and styles in
+                    folders next to the page (a saved page's "_files"
+                    folder) are found. Pictures on the internet need an
+                    internet connection.
+
 E-books (.epub)
   PDF               The book as a PDF, text still selectable.
   MD                The text as Markdown, for AI tools.
