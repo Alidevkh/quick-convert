@@ -83,7 +83,7 @@ Log ("        installed size: " + [math]::Round($size / 1MB) + " MB")
 $zone = Get-Item -LiteralPath $exe -Stream Zone.Identifier -ErrorAction SilentlyContinue
 Check ($null -eq $zone) "no 'downloaded from the internet' mark (no SmartScreen warning)"
 $root = 'HKCU:\Software\Classes\SystemFileAssociations'
-foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shell\QuickConvert.extract', '.gif\shell\QuickConvert', '.epub\shell\QuickConvert', '.mhtml\shell\QuickConvert', '.mp3\shell\QuickConvert.clean', '.jpg\shell\QuickConvert.small') {
+foreach ($k in '.mov\shell\QuickConvert', '.heic\shell\QuickConvert', '.pdf\shell\QuickConvert.extract', '.gif\shell\QuickConvert', '.epub\shell\QuickConvert', '.mhtml\shell\QuickConvert', '.mp3\shell\QuickConvert.clean', '.jpg\shell\QuickConvert.small', '.mov\shell\QuickConvert.fit', '.docx\shell\QuickConvert') {
     Check (Test-Path (Join-Path $root $k)) "menu entry $k"
 }
 Check (-not (Test-Path (Join-Path $root '.mkv\shell\QuickConvert.clean'))) "no Remove metadata on .mkv"
@@ -118,6 +118,8 @@ try {
     Set-Content -LiteralPath 'logo.svg' -Encoding ASCII -Value '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32"><circle cx="16" cy="16" r="14" fill="red"/></svg>'
     # A web page that uses a picture next to it (printed by Edge).
     Set-Content -LiteralPath 'invoice.html' -Encoding ASCII -Value '<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"></head><body><h1>Invoice 7</h1><img src="photo.jpg" width="200"><div style="display:flex"><div style="flex:1">Left</div><div style="flex:1">Right</div></div><script>document.write("<p>script ran</p>")</script></body></html>'
+    # A Word-readable letter (RTF is plain text), for Office to PDF.
+    Set-Content -LiteralPath 'letter.rtf' -Encoding ASCII -Value '{\rtf1\ansi{\fonttbl\f0\fswiss Arial;}\f0\fs24 Hello from QuickConvert.\par}'
     Set-Content -LiteralPath 'notes.txt' -Encoding ASCII -Value 'print("hello")'
     # A small e-book (an EPUB is a zip with a fixed layout).
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -162,6 +164,12 @@ try {
         @('pdf', 'invoice.html', 'web page to PDF (Edge)'),
         @('code-py', 'notes.txt', 'TXT to .py')
     )
+    # Word to PDF needs Microsoft Office or LibreOffice on this computer.
+    if ((Test-Path 'Registry::HKEY_CLASSES_ROOT\Word.Application') -or (Test-Path "$env:ProgramFiles\LibreOffice\program\soffice.exe")) {
+        $tests += ,@('pdf', 'letter.rtf', 'Word to PDF (Office)')
+    } else {
+        Log "        (Word to PDF skipped: no Microsoft Office or LibreOffice)"
+    }
     foreach ($t in $tests) {
         $before = @(Get-ChildItem -LiteralPath $work -File | ForEach-Object Name)
         $r = RunQC @($t[0], (Join-Path $work $t[1]))
@@ -169,6 +177,8 @@ try {
         $info = "{0,-32} {1,6:N1} s {2,6} MB" -f $t[2], $r.Seconds, $r.PeakMB
         Check ($r.Code -eq 0 -and $new.Count -gt 0) $info
     }
+    $enc = Join-Path $env:LOCALAPPDATA 'QuickConvert\encoder.txt'
+    if (Test-Path $enc) { Log ("        video encoder (graphics card): " + (Get-Content -Raw $enc)) }
     # Send to: Replace video sound (the sound is given first; the video must still name the result)
     $r = RunQC @('sound', (Join-Path $work 'audio.wav'), (Join-Path $work 'video.mov'))
     Check ($r.Code -eq 0 -and (Test-Path (Join-Path $work 'video (new sound).mov'))) ("{0,-32} {1,6:N1} s {2,6} MB" -f 'Send to: Replace video sound', $r.Seconds, $r.PeakMB)

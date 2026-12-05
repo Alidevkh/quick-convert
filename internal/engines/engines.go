@@ -49,8 +49,11 @@ func Default() *Set {
 type MissingError struct{ Name string }
 
 func (e *MissingError) Error() string {
-	if e.Name == Browser {
+	switch e.Name {
+	case Browser:
 		return "Microsoft Edge is needed for this (it comes with Windows)"
+	case LibreOffice:
+		return "Microsoft Office or LibreOffice is needed for this"
 	}
 	return exeName(e.Name) + " is missing — see README.txt, \"Getting the engines yourself\""
 }
@@ -69,8 +72,13 @@ func (e *EngineError) Error() string {
 // Path returns the full path of an engine. name is one of
 // "ffmpeg", "ffprobe", "mutool", "gs", "exiftool" or Browser.
 func (s *Set) Path(name string) (string, error) {
-	if name == Browser {
-		return findBrowser()
+	switch name {
+	case Browser:
+		return findInstalled(Browser, browserPaths(), browserNames...)
+	case LibreOffice:
+		return findInstalled(LibreOffice, libreOfficePaths(), "soffice", "libreoffice")
+	case PowerShell:
+		return findInstalled(PowerShell, nil, "powershell.exe", "pwsh")
 	}
 	exe := exeName(name)
 	for _, dir := range s.Dirs {

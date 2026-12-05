@@ -34,6 +34,10 @@
 | `internal/media/sound.go` | Send to ← Replace video sound: صوت جديد على فيديو، والصورة تُنسخ كما هي. |
 | `internal/procjob/` | يربط المحركات (ffmpeg وغيره) بالبرنامج: إذا أُغلق QuickConvert بالقوة يغلقها ويندوز معه (Job Object). |
 | `packaging/selftest.ps1` | اختبار آلي على ويندوز يشغّله `selftest.cmd`: يثبّت البرنامج ويجرب كل التحويلات ويكتب تقريراً. |
+| `internal/media/encode.go` | اختيار كرت الشاشة لتحويل الفيديو (NVIDIA ← AMD ← Intel ← المعالج libx264). الكرت الذي ينجح يُحفظ في `encoder.txt` ليُستخدم مباشرة في المرة القادمة؛ ولتعطيله: متغير البيئة `QC_NO_GPU=1`. |
+| `internal/media/fit.go` | «Reduce size...» للفيديو: يسأل عن الحجم بالميجا ثم يحسب معدل البت ودقة الصورة المناسبة، ويعيد المحاولة مرة إذا تجاوز الحجم. |
+| `internal/batch/batch.go` | إشعار «Done» واحد عند تحويل ملفات كثيرة معاً: كل نسخة من البرنامج تسجّل نفسها في `batch.json`، وآخر واحدة تنتهي تُظهر الإشعار. |
+| `internal/pdf/office.go` | Word وExcel وPowerPoint ← PDF: بـ Microsoft Office عبر PowerShell (بلا نوافذ ولا ماكرو)، وإلا بـ LibreOffice. |
 | `internal/pdf/web.go` | صفحات الويب HTML/MHTML ← PDF بمتصفح Edge (الموجود في ويندوز) بدون واجهة: نسخة من الصفحة في المجلد المؤقت مع `<base href="../">` (لتجد الصور بجانبها) وورق A4. مكان Edge في `internal/engines/browser.go`. |
 | `internal/pdf/other.go` | SVG ← PNG، والكتب الإلكترونية EPUB ← PDF (MuPDF). EPUB ← MD يمر على `pdfmd` مثل PDF. |
 | `internal/photo/clean.go` | حذف البيانات المخفية من الصور (exiftool). |

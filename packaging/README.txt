@@ -31,6 +31,9 @@ Then choose:
 
 A Windows notification tells you when it starts and when it is done.
 Click the "Done" notification to see the new file, selected in its folder.
+Many files converted at once (e.g. 30 photos) show ONE "Done" notification
+when the last one is finished. A file that can't be converted is still
+told about straight away.
 
 Combine several files into one, from the "Send to" menu:
 Select the files, right-click > Show more options > Send to >
@@ -74,9 +77,19 @@ Videos (.mov .mp4 .m4v .mkv .avi .webm .wmv .3gp .mts .m2ts .mpg .mpeg .flv)
                     (the video is re-compressed). Saved as "trip (WhatsApp).mp4",
                     without location or other hidden information. Camcorder
                     and DVD videos are also de-interlaced (no comb lines).
+                    Made with the graphics card when the computer has one
+                    that can (NVIDIA, AMD or Intel): several times faster.
+                    The notification then says "graphics card".
   MP3 (audio only)  The sound track, 192 kbps.
   M4A (audio only)  The sound track as AAC (iPhone sound is copied, no loss).
   GIF               Animated, 15 frames per second, at most 480 pixels wide.
+  Reduce size...    (right-click menu, not inside Convert to) Asks for a
+                    size in MB (25 is filled in: the usual e-mail limit) and
+                    saves "trip (small).mp4" just under that size, playing
+                    everywhere, without location or other hidden information.
+                    The fewer MB per minute, the smaller the picture (1080p,
+                    720p, 480p or 360p), so it stays sharp instead of blocky.
+                    Uses the graphics card too, when it can.
 
 Audio (.mp3 .wav .m4a .flac .ogg .aac .wma .opus .aiff .aif .amr)
   MP3               192 kbps, plays everywhere
@@ -110,6 +123,14 @@ Pictures (.png .jpg .jpeg .webp .bmp .heic .gif .tif .tiff .avif)
 SVG drawings (.svg)
   PNG               2048 pixels on the longest side, transparent background
                     kept.
+
+Word, Excel, PowerPoint (.docx .doc .rtf .odt  .xlsx .xls .ods  .pptx .ppt .odp)
+  PDF               Every page / every sheet / every slide. Uses Microsoft
+                    Office when it is installed (the same result as its own
+                    "Save as PDF"), otherwise LibreOffice (free, from
+                    libreoffice.org). Office doesn't appear on screen, macros
+                    are not run, and your own open Office windows are left
+                    alone. Password-protected files can't be converted.
 
 Web pages (.html .htm, and pages saved as one file: .mhtml .mht)
   PDF               The page as it looks in the browser: Arabic, colours,

@@ -72,13 +72,19 @@ func TestExtras(t *testing.T) {
 			t.Errorf("%s: Reduce size offered = %v", ext, !want)
 		}
 	}
-	for _, ext := range []string{".mov", ".mp4", ".mp3", ".m4a", ".flac"} {
+	for _, ext := range []string{".mov", ".mp4"} {
+		if got := Extras(ext); !reflect.DeepEqual(got, []MenuItem{{"fit", "Reduce size..."}, {"clean", "Remove metadata"}}) {
+			t.Errorf("%s = %v", ext, got)
+		}
+	}
+	for _, ext := range []string{".mp3", ".m4a", ".flac"} {
 		if got := Extras(ext); !reflect.DeepEqual(got, []MenuItem{{"clean", "Remove metadata"}}) {
 			t.Errorf("%s = %v", ext, got)
 		}
 	}
-	// MKV files often carry fonts and track names that matter; leave them alone.
-	if got := Extras(".mkv"); len(got) != 0 {
+	// MKV files often carry fonts and track names that matter; no Remove
+	// metadata for them (Reduce size makes a new MP4, so that is fine).
+	if got := Extras(".mkv"); !reflect.DeepEqual(got, []MenuItem{{"fit", "Reduce size..."}}) {
 		t.Errorf(".mkv = %v", got)
 	}
 }

@@ -20,7 +20,9 @@ import (
 
 	"quickconvert/internal/actions"
 	"quickconvert/internal/app"
+	"quickconvert/internal/batch"
 	"quickconvert/internal/engines"
+	"quickconvert/internal/media"
 	"quickconvert/internal/pdf"
 	"quickconvert/internal/platform"
 )
@@ -50,6 +52,10 @@ func main() {
 	}
 
 	pdf.AskPages = platform.AskPages // the "Which pages?" box for Extract pages...
+	media.AskSize = platform.AskSize // the size box for a video's Reduce size...
+	if cache, err := os.UserCacheDir(); err == nil {
+		media.EncoderCache = filepath.Join(cache, "QuickConvert", "encoder.txt") // which graphics card works
+	}
 
 	logFile := openLog()
 	defer logFile.Close()
@@ -63,6 +69,10 @@ func main() {
 		Handlers:   handlerFor,
 		StartDelay: time.Second,
 		Version:    version,
+	}
+	if cache, err := os.UserCacheDir(); err == nil {
+		// Files selected together share one "Done" notification.
+		deps.Group = batch.New(filepath.Join(cache, "QuickConvert", "batch.json"))
 	}
 	var code int
 	if isSendTo {

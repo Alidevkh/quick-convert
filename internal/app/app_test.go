@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"quickconvert/internal/actions"
+	"quickconvert/internal/batch"
 	"quickconvert/internal/engines"
 )
 
@@ -428,5 +429,74 @@ func TestRunDoneOpensResult(t *testing.T) {
 	}
 	if len(open) != 0 {
 		t.Errorf("a failure opens %v", open)
+	}
+}
+
+// fakeGroup is a group of `size` programs run one after another.
+type fakeGroup struct {
+	size, joined, left int
+	sum                batch.Summary
+}
+
+func (g *fakeGroup) Join() (int64, bool) { g.joined++; return 7, g.joined == 1 }
+
+func (g *fakeGroup) Leave(id int64, outputs []string, failed bool) *batch.Summary {
+	g.left++
+	if failed {
+		g.sum.Failed++
+	} else if len(outputs) > 0 {
+		g.sum.Outputs = append(g.sum.Outputs, outputs)
+	}
+	if g.left < g.size {
+		return nil
+	}
+	return &g.sum
+}
+
+// Four files converted together, one of which fails: the failure is told
+// at once, and one "Done" names the three others.
+func TestRunGroupOneDone(t *testing.T) {
+	failBad := func(ctx context.Context, j Job) (Result, error) {
+		if j.Base == "bad" {
+			return Result{}, &UserError{Msg: "Couldn't read this file"}
+		}
+		return commitCopy(ctx, j)
+	}
+	input, rec, _, d := setup(t, "a.txt", failBad)
+	dir := filepath.Dir(input)
+	d.Group = &fakeGroup{size: 4}
+	var open []string
+	d.NotifyDone = func(title, body, path string) { rec.notify(title, body); open = append(open, path) }
+	for _, name := range []string{"a.txt", "bad.txt", "b.txt", "c.txt"} {
+		p := filepath.Join(dir, name)
+		os.WriteFile(p, []byte("x"), 0o644)
+		Run(context.Background(), "code-py", p, d)
+	}
+	want := [][2]string{
+		{"Couldn't convert bad.txt", "Couldn't read this file"},
+		{"Done: a.py, b.py, c.py", "Saved in " + dir + " (1 failed)"},
+	}
+	if got := rec.all(); !reflect.DeepEqual(got, want) {
+		t.Errorf("notifications:\n%v\nwant\n%v", got, want)
+	}
+	if !reflect.DeepEqual(open, []string{filepath.Join(dir, "a.py")}) {
+		t.Errorf("opens %v", open)
+	}
+}
+
+// A group of one is the same as before: "Done" with its detail.
+func TestRunGroupOfOne(t *testing.T) {
+	withDetail := func(ctx context.Context, j Job) (Result, error) {
+		r, err := commitCopy(ctx, j)
+		r.Detail = "4 MB → 1 MB"
+		return r, err
+	}
+	input, rec, _, d := setup(t, "a.txt", withDetail)
+	d.Group = &fakeGroup{size: 1}
+	if code := Run(context.Background(), "code-py", input, d); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	if got := rec.last(); got[0] != "Done: a.py (4 MB → 1 MB)" || got[1] != "Saved in "+filepath.Dir(input) {
+		t.Errorf("got %v", got)
 	}
 }

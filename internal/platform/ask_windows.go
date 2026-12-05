@@ -22,13 +22,24 @@ const askTimeout = 15 * time.Minute
 // waits for the answer. ok is false if the user cancelled. err is set if
 // the box could not be shown at all (e.g. PowerShell blocked by policy).
 func AskPages(pages int) (answer string, ok bool, err error) {
+	return ask("QuickConvert - Extract pages", AskPrompt(pages), "")
+}
+
+// AskSize shows the box of a video's "Reduce size...", with def already
+// typed in.
+func AskSize(def string) (answer string, ok bool, err error) {
+	return ask("QuickConvert - Reduce size", SizePrompt, def)
+}
+
+// ask shows a small box with a question and a text field, and waits.
+func ask(title, prompt, def string) (answer string, ok bool, err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), askTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "powershell.exe",
 		"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
 		"-EncodedCommand", encodeCommand(AskScript),
 	)
-	cmd.Env = append(os.Environ(), "QC_PROMPT="+AskPrompt(pages), "QC_TITLE=QuickConvert - Extract pages")
+	cmd.Env = append(os.Environ(), "QC_PROMPT="+prompt, "QC_TITLE="+title, "QC_DEFAULT="+def)
 	hide, flags := askProcessFlags()
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: hide, CreationFlags: flags}
 	var out bytes.Buffer

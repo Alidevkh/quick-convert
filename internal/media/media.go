@@ -226,24 +226,47 @@ func WAVArgs(in, out string) []string { return AudioArgs(in, out, "wav", Info{})
 // and is ready for WhatsApp: H.264 video in standard 8-bit colours, AAC
 // stereo sound, at most 1080p (the short side), same frame rate.
 // HDR video is tone-mapped to normal colours so it looks right everywhere.
-func WhatsAppArgs(in, out string, i Info) []string {
+// This is the processor version; Video tries the graphics card first.
+func WhatsAppArgs(in, out string, i Info) []string { return whatsAppArgs(in, out, i, Software) }
+
+func whatsAppArgs(in, out string, i Info, e Encoder) []string {
+	return shareArgs(in, out, i, 1080, 60, e.Quality(), "128k")
+}
+
+// shareArgs is the command shared by WhatsApp MP4 and a video's "Reduce
+// size": an MP4 for sharing, at most shortSide pixels on the short side and
+// maxFPS frames per second, with the video options given (quality or
+// bitrate, processor or graphics card) and AAC stereo sound at audioRate.
+func shareArgs(in, out string, i Info, shortSide int, maxFPS float64, video []string, audioRate string) []string {
 	args := append(start(in),
 		"-map", "0:v:0", // the video...
 		"-map", "0:a:0?", // ...and the main sound track, if there is one
 		"-map_metadata", "-1", // drop all metadata (GPS location, dates, camera): it is for sharing
+		"-vf", strings.Join(shareFilters(i, shortSide, maxFPS), ","),
 	)
+	args = append(args, video...)
+	return append(args,
+		"-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", // label as normal colours
+		"-c:a", "aac", "-b:a", audioRate, "-ac", "2", // AAC stereo sound
+		"-movflags", "+faststart", // starts playing before fully downloaded
+		out)
+}
+
+// shareFilters prepares the picture of a video for sharing (see shareArgs).
+func shareFilters(i Info, shortSide int, maxFPS float64) []string {
 	filters := tidyPicture(i)
-	if i.FrameRate > 60.5 {
+	if i.FrameRate > maxFPS+0.5 {
 		// Slow-motion / 120 fps videos: more than 60 fps needs H.264 levels
 		// that many phones and TVs can't play.
-		filters = append(filters, "fps=60")
+		filters = append(filters, "fps="+strconv.FormatFloat(maxFPS, 'f', -1, 64))
 	}
+	side := strconv.Itoa(shortSide)
 	filters = append(filters,
 		// Short side at most 1080 px (4K becomes 1080p; portrait stays
 		// portrait). Sizes are kept even, as H.264 requires. out_range=tv:
 		// the normal colour range every player shows correctly (screen
 		// recordings are often "full range", which some players show washed out).
-		"scale='if(gt(iw,ih),-2,min(1080,trunc(iw/2)*2))':'if(gt(iw,ih),min(1080,trunc(ih/2)*2),-2)':out_range=tv",
+		"scale='if(gt(iw,ih),-2,min("+side+",trunc(iw/2)*2))':'if(gt(iw,ih),min("+side+",trunc(ih/2)*2),-2)':out_range=tv",
 	)
 	if i.HDR() {
 		filters = append(filters,
@@ -257,15 +280,7 @@ func WhatsAppArgs(in, out string, i Info) []string {
 			"zscale=t=bt709:m=bt709:r=tv", // back to a normal video signal
 		)
 	}
-	filters = append(filters, "format=yuv420p") // 8-bit 4:2:0: plays on every device
-	return append(args,
-		"-vf", strings.Join(filters, ","),
-		"-c:v", "libx264", "-profile:v", "high", // H.264, the most compatible video format
-		"-preset", "medium", "-crf", "23", // good quality, reasonable size
-		"-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", // label as normal colours
-		"-c:a", "aac", "-b:a", "128k", "-ac", "2", // AAC stereo sound at 128 kbps
-		"-movflags", "+faststart", // starts playing before fully downloaded
-		out)
+	return append(filters, "format=yuv420p") // 8-bit 4:2:0: plays on every device
 }
 
 // GIFArgs makes an animated GIF: 15 frames per second, at most 480 pixels
@@ -560,7 +575,15 @@ func Video(ctx context.Context, j app.Job) (app.Result, error) {
 		if !info.HasVideo {
 			return app.Result{}, &app.UserError{Msg: "This file has no video picture"}
 		}
-		args = WhatsAppArgs(j.Work.In, out, info)
+		e, err := encode(ctx, j, func(e Encoder) []string { return whatsAppArgs(j.Work.In, out, info, e) })
+		if err != nil {
+			return app.Result{}, err
+		}
+		saved, err := j.Work.Commit(out, j.Base+j.Action.Tag, j.Action.OutExt)
+		if err != nil {
+			return app.Result{}, err
+		}
+		return app.Result{Outputs: []string{saved}, Detail: cardNote(e)}, nil
 	case "mp3", "m4a": // the sound only
 		if !info.HasAudio {
 			return app.Result{}, &app.UserError{Msg: "This video has no audio"}

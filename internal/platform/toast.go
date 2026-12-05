@@ -81,7 +81,8 @@ $cancel.SetBounds(273, 110, 75, 28)
 $form.Controls.AddRange(@($label, $box, $ok, $cancel))
 $form.AcceptButton = $ok
 $form.CancelButton = $cancel
-$form.Add_Shown({ $form.Activate(); $box.Focus() })
+$box.Text = $env:QC_DEFAULT
+$form.Add_Shown({ $form.Activate(); $box.Focus(); $box.SelectAll() })
 if ($form.ShowDialog() -eq 'OK') { [Console]::Out.Write($box.Text) }
 `
 
@@ -91,6 +92,9 @@ if ($form.ShowDialog() -eq 'OK') { [Console]::Out.Write($box.Text) }
 func askProcessFlags() (hideWindow bool, creationFlags uint32) {
 	return false, 0x08000000
 }
+
+// SizePrompt is the question shown in the box of a video's "Reduce size...".
+const SizePrompt = "Make the video smaller than how many MB?\n\nExamples:  25 (e-mail),  16 (WhatsApp)"
 
 // AskPrompt is the question shown in the "Which pages?" box.
 func AskPrompt(pages int) string {

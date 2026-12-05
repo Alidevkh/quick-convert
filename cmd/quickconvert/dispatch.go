@@ -22,6 +22,8 @@ func handlerFor(a actions.Action, ext string) app.Handler {
 	switch {
 	case a.ID == "txt" || strings.HasPrefix(a.ID, "code-"):
 		return textcopy.Copy
+	case a.ID == "fit": // a video smaller than N MB
+		return media.FitVideo
 	case a.ID == "small": // a smaller photo
 		return media.SmallPhoto
 	case a.ID == "clean" && actions.IsImage(ext):
@@ -40,6 +42,8 @@ func handlerFor(a actions.Action, ext string) app.Handler {
 		return pdf.ToPDF // (EPUB to MD: below, like a PDF)
 	case a.ID == "pdf" && pdf.IsWebPage(ext): // web page, printed by Edge
 		return pdf.WebPage
+	case a.ID == "pdf" && pdf.IsOffice(ext): // Word, Excel, PowerPoint
+		return pdf.Office
 	case ext == ".gif" && a.ID == "mp4": // animated GIF to video
 		return media.GIFToMP4
 	case a.ID == "ico":

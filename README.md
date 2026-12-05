@@ -26,6 +26,7 @@ On Windows 11, hold <kbd>Shift</kbd> while you right-click: the full menu
 opens directly, without clicking *Show more options*.
 
 When it's done, click the notification to see the new file in its folder.
+Converting many files at once (e.g. 30 photos) shows one notification for all of them.
 
 **Check it works on your PC (optional):** double-click **`selftest.cmd`** in
 the unzipped folder. It tries every conversion on sample files and writes
@@ -38,10 +39,11 @@ the unzipped folder. It tries every conversion on sample files and writes
 
 | From | To |
 |---|---|
-| Video `.mov .mp4 .m4v .mkv .avi .webm .wmv .3gp .mts .m2ts .mpg .mpeg .flv` | **MP4 (full quality, for editing)**: iPhone video repackaged in seconds, nothing re-compressed · **MP4 (WhatsApp / any device)** · MP3 · M4A · GIF |
+| Video `.mov .mp4 .m4v .mkv .avi .webm .wmv .3gp .mts .m2ts .mpg .mpeg .flv` | **MP4 (full quality, for editing)**: iPhone video repackaged in seconds, nothing re-compressed · **MP4 (WhatsApp / any device)**, made with the graphics card when the PC has one (NVIDIA, AMD, Intel: several times faster) · MP3 · M4A · GIF · **Reduce size…** (smaller than the MB you choose, e.g. 25 for e-mail) |
 | Audio `.mp3 .m4a .wav .flac .ogg .opus .aac .wma .aiff .aif .amr` | MP3 · M4A · WAV · FLAC · OGG |
 | Pictures `.jpg .png .heic .webp .bmp .gif .tif .avif` | PNG · JPG · WEBP · PDF · ICO (Windows icon) · GIF > MP4 |
 | PDF | PNG / JPG (one picture per page, in a folder) · MD (text for AI tools) · **Reduce size** · **Split into pages** · **Extract pages…** |
+| Word, Excel, PowerPoint `.docx .doc .rtf .odt .xlsx .xls .ods .pptx .ppt .odp` | PDF, with Microsoft Office if installed (same as its own "Save as PDF"), otherwise LibreOffice |
 | Web pages `.html .htm .mhtml .mht` | PDF (as it looks in the browser, using Microsoft Edge, which comes with Windows) |
 | SVG / EPUB | SVG > PNG · EPUB > PDF / MD |
 | Text | `.txt` ↔ `.py .c .cpp .js .ts .html .css .json .md .m .java .bat .sh …` |
@@ -113,7 +115,7 @@ engines keep their own licenses (GPL / AGPL / Perl): see
 
 **الاستخدام:** زر أيمن على أي ملف ← **Convert to**.
 في ويندوز 11: اضغط <kbd>Shift</kbd> مع الزر الأيمن، فتفتح القائمة الكاملة مباشرة بدون *Show more options*.
-وعند الانتهاء اضغط على الإشعار ليفتح لك المجلد والملف الجديد محدد.
+وعند الانتهاء اضغط على الإشعار ليفتح لك المجلد والملف الجديد محدد. وعند تحويل ملفات كثيرة معاً يظهر إشعار واحد لها كلها.
 
 **للتأكد أنه يعمل على جهازك (اختياري):** شغّل **`selftest.cmd`**، فيجرّب كل التحويلات ويكتب تقريراً في `selftest-report.txt`.
 
@@ -122,6 +124,9 @@ engines keep their own licenses (GPL / AGPL / Perl): see
 ### أبرز المزايا
 
 - **فيديو الآيفون:** MP4 بجودة كاملة للمونتاج (في ثوانٍ وبلا إعادة ضغط)، أو MP4 يعمل على أي جهاز وجاهز للواتساب.
+- **تصغير الفيديو (Reduce size...):** تكتب الحجم المطلوب بالميجا (مثلاً 25 للإيميل) فيخرج الفيديو أصغر منه.
+- **كرت الشاشة:** تحويل الفيديو للواتساب وتصغيره يستخدم كرت الشاشة إن وُجد (NVIDIA أو AMD أو Intel)، فيصير أسرع بعدة مرات.
+- **Word وExcel وPowerPoint إلى PDF:** ببرنامج Office الموجود على جهازك، أو LibreOffice المجاني إن لم يوجد Office.
 - **الصوت:** MP3 وM4A وWAV وFLAC وOGG.
 - **الصور:** PNG وJPG وWEBP وPDF وأيقونات ICO، وصور الآيفون HEIC، و**تصغير حجم الصور** (Reduce size) للإيميل والمواقع التي تحدد حجماً أقصى.
 - **PDF:** إلى صور، وإلى نص Markdown للذكاء الاصطناعي، وتصغير الحجم، وتقسيم الصفحات، واستخراج صفحات معيّنة.

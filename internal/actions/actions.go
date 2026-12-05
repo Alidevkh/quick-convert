@@ -69,8 +69,9 @@ var all = map[string]Action{
 	"extract":  {ID: "extract", Label: "Extract pages", Kind: Light, OutExt: ".pdf", Asks: true},
 	"imgpdf":   {ID: "imgpdf", Label: "Images to PDF", Kind: Light, OutExt: ".pdf"},
 	"merge":    {ID: "merge", Label: "Merge PDFs", Kind: Light, OutExt: ".pdf", Tag: " (merged)"},
-	"small":    {ID: "small", Label: "Reduce size", Kind: Light, OutExt: ".jpg", Tag: " (small)"}, // a smaller photo
-	"ico":      {ID: "ico", Label: "ICO", Kind: Light, OutExt: ".ico"},                            // Windows icon
+	"small":    {ID: "small", Label: "Reduce size", Kind: Light, OutExt: ".jpg", Tag: " (small)"},           // a smaller photo
+	"fit":      {ID: "fit", Label: "Reduce size", Kind: Heavy, OutExt: ".mp4", Tag: " (small)", Asks: true}, // a video smaller than N MB
+	"ico":      {ID: "ico", Label: "ICO", Kind: Light, OutExt: ".ico"},                                      // Windows icon
 
 	// Send to → Replace video sound: a video with a new sound track (e.g.
 	// the same sound, cleaned up in another program). The result keeps the
@@ -131,6 +132,10 @@ var groups = []group{
 		exts:  []string{".html", ".htm", ".mhtml", ".mht"},
 		items: []MenuItem{{"pdf", "PDF"}},
 	},
+	{ // Word, Excel, PowerPoint (made by Microsoft Office or LibreOffice, if installed)
+		exts:  []string{".doc", ".docx", ".rtf", ".odt", ".xls", ".xlsx", ".ods", ".ppt", ".pptx", ".odp"},
+		items: []MenuItem{{"pdf", "PDF"}},
+	},
 	{ // pdf
 		exts:  []string{".pdf"},
 		items: []MenuItem{{"png", "PNG"}, {"jpg", "JPG"}, {"md", "MD"}},
@@ -149,6 +154,7 @@ var groups = []group{
 // inside "Convert to").
 var extras = []group{
 	{exts: smallPhotoExts, items: []MenuItem{{"small", "Reduce size"}}},
+	{exts: videoExts, items: []MenuItem{{"fit", "Reduce size..."}}},
 	{exts: []string{".jpg", ".jpeg", ".png", ".heic", ".webp"}, items: []MenuItem{{"clean", "Remove metadata"}}},
 	{exts: []string{".pdf"}, items: []MenuItem{{"shrink", "Reduce size"}, {"split", "Split into pages"}, {"extract", "Extract pages..."}}},
 	{exts: append(append([]string{}, cleanVideoExts...), cleanAudioExts...), items: []MenuItem{{"clean", "Remove metadata"}}},

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"quickconvert/internal/actions"
+	"quickconvert/internal/batch"
 	"quickconvert/internal/engines"
 	"quickconvert/internal/outpath"
 )
@@ -33,6 +34,11 @@ type Job struct {
 	Action actions.Action // what to do
 	Work   *outpath.Work  // temporary folder; inputs are inside as Work.In / Work.Ins
 	Eng    *engines.Set   // the converter programs
+
+	// Slot waits for a free job slot and returns its release function. An
+	// action that asks a question first (Action.Asks) calls it after the
+	// answer; for every other action the slot is already taken (no-op).
+	Slot func() (release func())
 }
 
 // Result is what a converter returns when it worked.
@@ -54,6 +60,14 @@ type Deps struct {
 	Handlers   func(a actions.Action, ext string) Handler // pick the converter
 	StartDelay time.Duration                              // show "Converting…" only after this long
 	Version    string                                     // program version, written in the log
+	Group      Group                                      // shares one "Done" among files converted together (optional)
+}
+
+// Group lets the programs Windows starts together (one per selected file)
+// share one "Done" notification; see package batch.
+type Group interface {
+	Join() (id int64, first bool)
+	Leave(id int64, outputs []string, failed bool) *batch.Summary
 }
 
 // Exit codes returned by Run.
@@ -98,9 +112,52 @@ func Run(ctx context.Context, actionID, input string, d Deps) (code int) {
 		return fail(&UserError{Msg: "This file is empty"})
 	}
 
-	result, err := execute(ctx, action, []string{input}, d)
+	if d.Group == nil {
+		result, err := execute(ctx, action, []string{input}, d, true)
+		outputs, runErr = result.Outputs, err
+		return finish(d, result, err, fail, filepath.Dir(input))
+	}
+
+	// One of several files converted together: only the first says
+	// "Converting…", and only the last says "Done" (for all of them).
+	// Problems are still told right away, for each file.
+	id, first := d.Group.Join()
+	result, err := execute(ctx, action, []string{input}, d, first)
 	outputs, runErr = result.Outputs, err
-	return finish(d, result, err, fail, filepath.Dir(input))
+	var notice *Info
+	code = ExitOK
+	switch {
+	case errors.As(err, &notice):
+		if notice.Msg != "" {
+			d.Notify("QuickConvert", notice.Msg)
+		}
+		result = Result{}
+	case err != nil:
+		code = fail(err)
+		result = Result{}
+	}
+	sum := d.Group.Leave(id, result.Outputs, err != nil && notice == nil)
+	if sum == nil || len(sum.Outputs) == 0 {
+		return code // others still running, or nothing was made
+	}
+	all := Result{}
+	for _, o := range sum.Outputs {
+		all.Outputs = append(all.Outputs, o...)
+	}
+	if len(sum.Outputs) == 1 && sum.Failed == 0 && len(result.Outputs) > 0 {
+		all.Detail = result.Detail // just this file: same notification as always
+	}
+	folder := filepath.Dir(all.Outputs[0])
+	body := "Saved in " + folder
+	if sum.Failed > 0 {
+		body += fmt.Sprintf(" (%d failed)", sum.Failed)
+	}
+	if d.NotifyDone != nil {
+		d.NotifyDone(doneTitle(all), body, all.Outputs[0])
+	} else {
+		d.Notify(doneTitle(all), body)
+	}
+	return code
 }
 
 // RunMany carries out a Send to action (several files in one run, e.g.
@@ -134,7 +191,7 @@ func RunMany(ctx context.Context, actionID string, inputs []string, d Deps) (cod
 		d.Notify("Couldn't make "+action.Label, reason(err, filepath.Ext(name)))
 		return ExitFailed
 	}
-	result, err := execute(ctx, action, usable, d)
+	result, err := execute(ctx, action, usable, d, true)
 	outputs, runErr = result.Outputs, err
 	return finish(d, result, err, fail, filepath.Dir(usable[0]))
 }
@@ -179,7 +236,7 @@ func usableFiles(paths, exts []string) []string {
 // execute is the part shared by Run and RunMany: show "Converting…" if it
 // takes a while, wait for a free job slot, make the temporary folder (next
 // to the first file), put the inputs in it, and run the converter.
-func execute(ctx context.Context, action actions.Action, inputs []string, d Deps) (Result, error) {
+func execute(ctx context.Context, action actions.Action, inputs []string, d Deps, announce bool) (Result, error) {
 	first := inputs[0]
 	name := filepath.Base(first)
 
@@ -188,7 +245,7 @@ func execute(ctx context.Context, action actions.Action, inputs []string, d Deps
 	startTimer := time.AfterFunc(d.StartDelay, func() {
 		d.Notify(fmt.Sprintf("Converting %s → %s…", name, action.Label), "")
 	})
-	if action.Asks {
+	if action.Asks || !announce {
 		startTimer.Stop()
 	}
 	defer startTimer.Stop()
@@ -196,7 +253,10 @@ func execute(ctx context.Context, action actions.Action, inputs []string, d Deps
 	// Wait for a free slot, so selecting 30 files doesn't start 30
 	// conversions at once. An action that first asks the user a question
 	// doesn't hold a slot while the user is typing.
-	if !action.Asks {
+	slot := func() func() { return func() {} }
+	if action.Asks {
+		slot = func() func() { return d.Acquire(action.Kind) }
+	} else {
 		release := d.Acquire(action.Kind)
 		defer release()
 	}
@@ -224,6 +284,7 @@ func execute(ctx context.Context, action actions.Action, inputs []string, d Deps
 		Action: action,
 		Work:   work,
 		Eng:    d.Eng,
+		Slot:   slot,
 	}
 	return d.Handlers(action, ext)(ctx, job)
 }
