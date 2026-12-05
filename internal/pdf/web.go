@@ -56,7 +56,8 @@ func WebPage(ctx context.Context, j app.Job) (app.Result, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, webTimeout)
 	defer cancel()
-	_, err = j.Eng.Run(ctx, j.Work.Dir, engines.Browser, browserArgs(profile, page)...)
+	_, err = j.Eng.Run(ctx, j.Work.Dir, engines.Browser,
+		browserArgs(profile, filepath.Join(j.Work.Dir, page), filepath.Join(j.Work.Dir, "out.pdf"))...)
 	var missing *engines.MissingError
 	switch {
 	case errors.As(err, &missing):
@@ -72,9 +73,10 @@ func WebPage(ctx context.Context, j app.Job) (app.Result, error) {
 	return save(j, "out.pdf", ".pdf")
 }
 
-// browserArgs prints page (a file in the work folder, where the browser
-// runs) to out.pdf.
-func browserArgs(profile, page string) []string {
+// browserArgs prints page to pdf. Both must be full paths: on Windows,
+// Edge moves to its own program folder as it starts, so a short name like
+// "out.pdf" would point there instead of the work folder.
+func browserArgs(profile, page, pdf string) []string {
 	args := []string{
 		"--headless",
 		"--user-data-dir=" + profile,
@@ -84,7 +86,7 @@ func browserArgs(profile, page string) []string {
 		"--no-pdf-header-footer", "--print-to-pdf-no-header", // no date and file name on each sheet (new and old Edge)
 		"--run-all-compositor-stages-before-draw",
 		"--virtual-time-budget=5000", // let the page's scripts finish drawing
-		"--print-to-pdf=out.pdf",
+		"--print-to-pdf=" + pdf,
 	}
 	if runtime.GOOS != "windows" && os.Geteuid() == 0 {
 		args = append(args, "--no-sandbox") // the browser refuses to run as root otherwise (test machines)

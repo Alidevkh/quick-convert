@@ -230,3 +230,20 @@ func TestWebPageNoBrowser(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+
+// Edge is given full paths (see browserArgs).
+func TestBrowserArgsFullPaths(t *testing.T) {
+	args := browserArgs("prof", filepath.Join("C:", "x", "page.html"), filepath.Join("C:", "x", "out.pdf"))
+	if last := args[len(args)-1]; last != filepath.Join("C:", "x", "page.html") {
+		t.Errorf("page %q", last)
+	}
+	found := false
+	for _, a := range args {
+		if a == "--print-to-pdf="+filepath.Join("C:", "x", "out.pdf") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("args %v", args)
+	}
+}
