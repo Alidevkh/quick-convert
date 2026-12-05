@@ -117,6 +117,10 @@ var groups = []group{
 		exts:  []string{".epub"},
 		items: []MenuItem{{"pdf", "PDF"}, {"md", "MD"}},
 	},
+	{ // web page (printed by Microsoft Edge, which comes with Windows)
+		exts:  []string{".html", ".htm", ".mhtml", ".mht"},
+		items: []MenuItem{{"pdf", "PDF"}},
+	},
 	{ // pdf
 		exts:  []string{".pdf"},
 		items: []MenuItem{{"png", "PNG"}, {"jpg", "JPG"}, {"md", "MD"}},

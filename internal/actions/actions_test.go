@@ -217,6 +217,12 @@ func TestMoreFormats(t *testing.T) {
 	if got := ids(Submenu(".epub")); !reflect.DeepEqual(got, []string{"pdf", "md"}) {
 		t.Errorf(".epub = %v", got)
 	}
+	// Web pages: PDF first; .html and .htm can still be turned into .txt.
+	for ext, want := range map[string][]string{".html": {"pdf", "txt"}, ".htm": {"pdf"}, ".mhtml": {"pdf"}, ".mht": {"pdf"}} {
+		if got := ids(Submenu(ext)); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s = %v, want %v", ext, got, want)
+		}
+	}
 	// Remove metadata: phone videos and Apple audio yes; camcorder, old and
 	// voice-memo formats (which hold no personal data in their tags) no.
 	for _, ext := range []string{".m4v", ".3gp", ".aiff", ".aif"} {

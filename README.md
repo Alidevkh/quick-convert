@@ -39,6 +39,7 @@ the unzipped folder. It tries every conversion on sample files and writes
 | Audio `.mp3 .m4a .wav .flac .ogg .opus .aac .wma .aiff .aif .amr` | MP3 · M4A · WAV · FLAC · OGG |
 | Pictures `.jpg .png .heic .webp .bmp .gif .tif .avif` | PNG · JPG · WEBP · PDF · ICO (Windows icon) · GIF > MP4 |
 | PDF | PNG / JPG (one picture per page, in a folder) · MD (text for AI tools) · **Reduce size** · **Split into pages** · **Extract pages…** |
+| Web pages `.html .htm .mhtml .mht` | PDF (as it looks in the browser, using Microsoft Edge, which comes with Windows) |
 | SVG / EPUB | SVG > PNG · EPUB > PDF / MD |
 | Text | `.txt` ↔ `.py .c .cpp .js .ts .html .css .json .md .m .java .bat .sh …` |
 
@@ -117,6 +118,7 @@ engines keep their own licenses (GPL / AGPL / Perl): see
 - **PDF:** إلى صور، وإلى نص Markdown للذكاء الاصطناعي، وتصغير الحجم، وتقسيم الصفحات، واستخراج صفحات معيّنة.
 - **Send to:** جمع صور المستندات في ملف PDF واحد، ودمج ملفات PDF.
 - **Remove metadata:** حذف الموقع والتاريخ ومعلومات الجهاز من الصور والفيديو والصوت.
+- **صفحات الويب HTML إلى PDF:** كما تظهر في المتصفح تماماً (عربي، ألوان، جداول)، على ورق A4، بمتصفح Edge الموجود في ويندوز.
 - **الكتب الإلكترونية EPUB وملفات SVG،** وتحويل ملفات النص إلى ملفات برمجة والعكس.
 
 كل شيء يعمل على جهازك بدون إنترنت، ولا يُرفع أي ملف لأي مكان.
