@@ -106,7 +106,9 @@ func TestWebPage(t *testing.T) {
 }
 
 // isA4 reports whether mutool info shows an A4 page (595 x 842 points).
-func isA4(info string) bool { return strings.Contains(info, "[ 0 0 594.9") && strings.Contains(info, " 841.9") }
+func isA4(info string) bool {
+	return strings.Contains(info, "[ 0 0 594.9") && strings.Contains(info, " 841.9")
+}
 
 // sideBySide reports whether two lines of text in MuPDF's structured text
 // start at the same height (the two columns of a flex row).
